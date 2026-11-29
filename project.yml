@@ -1,4 +1,4 @@
-# XcodeGen spec. The .xcodeproj is generated on the GitHub Actions Mac runner
+# XcodeGen spec for Forge (the target and module keep their first name, Liftlog). The .xcodeproj is generated on the GitHub Actions Mac runner
 # (`xcodegen generate`), so it is never edited or committed.
 name: Liftlog
 options:
@@ -29,7 +29,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Liftlog
+        CFBundleDisplayName: Forge
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -39,8 +39,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
+        # Kept from the first build so installed copies update in place and keep their data.
         PRODUCT_BUNDLE_IDENTIFIER: app.liftlog.personal
         TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_PREVIEWS: YES
     scheme:
       testTargets:

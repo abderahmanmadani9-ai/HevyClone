@@ -1,7 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// S06: the workout in progress.
+/// Identifies an exercise to open in a sheet.
+struct TemplateRoute: Identifiable, Hashable { let id: String }
+
+/// S06: the workout in progress. With an editing session it is also the editor of a
+/// finished workout (F09): Cancel restores it, Save keeps the changes.
 struct LiveWorkoutView: View {
     @Environment(WorkoutSession.self) private var session
     var onFinished: () -> Void
@@ -10,6 +14,8 @@ struct LiveWorkoutView: View {
     @State private var replacing: ReplaceTarget?
     @State private var showFinish = false
     @State private var confirmDiscard = false
+    @State private var confirmCancel = false
+    @State private var detail: TemplateRoute?
 
     struct ReplaceTarget: Identifiable { let id: String }
 
@@ -29,13 +35,17 @@ struct LiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { session.isPresented = false } label: {
-                        Image(systemName: "chevron.down")
+                    if session.isEditing {
+                        Button("Cancel") { confirmCancel = true }
+                    } else {
+                        Button { session.isPresented = false } label: {
+                            Image(systemName: "chevron.down")
+                        }
+                        .accessibilityLabel("Minimise workout")
                     }
-                    .accessibilityLabel("Minimise workout")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Finish") { showFinish = true }
+                    Button(session.isEditing ? "Save" : "Finish") { showFinish = true }
                         .buttonStyle(.app(.primary, size: .sm))
                         .disabled(session.bundle == nil)
                 }
@@ -49,6 +59,21 @@ struct LiveWorkoutView: View {
                     RestTimerOverlay()
                 }
             }
+            .overlay(alignment: .top) {
+                if let banner = session.banner {
+                    Toast(text: banner, symbol: "trophy.fill", tint: Palette.record)
+                        .padding(.top, Space.xs)
+                        .padding(.horizontal, Layout.screenMargin)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .onTapGesture { session.banner = nil }
+                }
+            }
+            .animation(.snappy, value: session.banner)
+            .task(id: session.banner) {
+                guard session.banner != nil else { return }
+                try? await Task.sleep(nanoseconds: 3_500_000_000)
+                session.banner = nil
+            }
         }
         .sheet(isPresented: $showPicker) {
             ExercisePickerView(mode: .add) { ids in session.addExercises(ids) }
@@ -57,6 +82,17 @@ struct LiveWorkoutView: View {
         .sheet(item: $replacing) { target in
             ExercisePickerView(mode: .replace) { ids in
                 if let id = ids.first { session.replaceExercise(target.id, with: id) }
+            }
+            .environment(session)
+        }
+        .sheet(item: $detail) { route in
+            NavigationStack {
+                ExerciseDetailView(templateId: route.id)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { detail = nil }
+                        }
+                    }
             }
             .environment(session)
         }
@@ -69,17 +105,27 @@ struct LiveWorkoutView: View {
         } message: {
             Text("Every set you logged in it will be deleted.")
         }
+        .confirmationDialog("Throw away your changes?", isPresented: $confirmCancel, titleVisibility: .visible) {
+            Button("Throw away changes", role: .destructive) {
+                session.cancelEdits()
+                onFinished()
+            }
+            Button("Keep editing", role: .cancel) {}
+        } message: {
+            Text("The workout goes back to how it was.")
+        }
         .alert("Something went wrong", isPresented: errorShown) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(session.errorMessage ?? "")
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = session.settings.keepAwake }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = !session.isEditing && session.settings.keepAwake }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     private var navigationTitle: String {
         let title = session.bundle?.workout.title ?? ""
+        if session.isEditing { return title.isEmpty ? "Edit workout" : title }
         return title.isEmpty ? "Workout" : title
     }
 
@@ -99,9 +145,9 @@ struct LiveWorkoutView: View {
                                actionTitle: "Add exercise") { showPicker = true }
                 } else {
                     ForEach(Array(bundle.exercises.enumerated()), id: \.element.id) { index, exercise in
-                        ExerciseCardView(exercise: exercise, index: index, count: bundle.exercises.count) {
-                            replacing = ReplaceTarget(id: exercise.id)
-                        }
+                        ExerciseCardView(exercise: exercise, index: index, count: bundle.exercises.count,
+                                         onReplace: { replacing = ReplaceTarget(id: exercise.id) },
+                                         onShowDetail: { detail = TemplateRoute(id: exercise.template.id) })
                     }
                     Button {
                         showPicker = true
@@ -110,9 +156,16 @@ struct LiveWorkoutView: View {
                     }
                     .buttonStyle(.app(.tinted, size: .lg, fullWidth: true))
                 }
-                Button("Discard workout", role: .destructive) { confirmDiscard = true }
-                    .buttonStyle(.app(.destructiveGhost))
-                    .padding(.top, Space.xs)
+                if !session.isEditing {
+                    Button("Discard workout", role: .destructive) { confirmDiscard = true }
+                        .buttonStyle(.app(.destructiveGhost))
+                        .padding(.top, Space.xs)
+                } else {
+                    Text("Ticked sets are kept when you save. Unticked ones are dropped.")
+                        .font(TypeScale.xs)
+                        .foregroundStyle(Palette.textMuted)
+                        .padding(.top, Space.xs)
+                }
             }
             .padding(.horizontal, Layout.screenMargin)
             .padding(.bottom, Space.xxl)

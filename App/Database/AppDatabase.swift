@@ -9,6 +9,7 @@ final class AppDatabase {
     init(_ writer: any DatabaseWriter) throws {
         self.writer = writer
         try Self.migrator.migrate(writer)
+        try writer.write { db in try Self.syncLibraryIfChanged(db) }
     }
 
     private static var migrator: DatabaseMigrator {
@@ -17,9 +18,32 @@ final class AppDatabase {
             try db.execute(sql: try Self.bundledText("schema", ext: "sql"))
         }
         migrator.registerMigration("seed-library-v1") { db in
-            try Seed.insertLibrary(db)
+            try Seed.sync(db)
+        }
+        migrator.registerMigration("v2-app-meta") { db in
+            try db.execute(sql: "CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         }
         return migrator
+    }
+
+    /// Re-syncs the built-in exercises whenever an app update ships a different exercises.json.
+    private static func syncLibraryIfChanged(_ db: Database) throws {
+        let text = try bundledText("exercises", ext: "json")
+        let hash = String(fnv1a(text), radix: 16)
+        let stored = try String.fetchOne(db, sql: "SELECT value FROM app_meta WHERE key = 'seed_hash'")
+        guard stored != hash else { return }
+        try Seed.sync(db)
+        try db.execute(sql: "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seed_hash', ?)", arguments: [hash])
+    }
+
+    /// Stable 64-bit FNV-1a (Swift's Hasher changes between launches).
+    static func fnv1a(_ text: String) -> UInt64 {
+        var h: UInt64 = 0xcbf29ce484222325
+        for byte in text.utf8 {
+            h ^= UInt64(byte)
+            h = h &* 0x100000001b3
+        }
+        return h
     }
 
     static func bundledText(_ name: String, ext: String) throws -> String {

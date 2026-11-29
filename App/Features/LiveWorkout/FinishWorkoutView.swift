@@ -12,6 +12,8 @@ struct FinishWorkoutView: View {
     @State private var minutes = 1
     @State private var error: String?
     @State private var loaded = false
+    @State private var routineChanged = false
+    @State private var updateRoutine = false
 
     var body: some View {
         NavigationStack {
@@ -36,6 +38,15 @@ struct FinishWorkoutView: View {
                     }
                 }
 
+                if routineChanged {
+                    Section {
+                        Toggle("Update the routine with today's exercises and sets", isOn: $updateRoutine)
+                            .tint(Palette.accent)
+                    } footer: {
+                        Text("Today's workout differs from the routine it started from.")
+                    }
+                }
+
                 Section("Notes") {
                     TextField("How did it go?", text: $notes, axis: .vertical)
                         .lineLimit(3...8)
@@ -48,7 +59,7 @@ struct FinishWorkoutView: View {
                 }
                 .listRowBackground(Color.clear)
             }
-            .navigationTitle("Save workout")
+            .navigationTitle(session.isEditing ? "Save changes" : "Save workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -73,11 +84,12 @@ struct FinishWorkoutView: View {
         title = w.title
         start = w.startTime
         minutes = max(1, Int((Double(w.elapsedSeconds()) / 60).rounded()))
+        routineChanged = session.routineDiffers()
     }
 
     private func save() {
         let end = start.addingTimeInterval(TimeInterval(minutes * 60))
-        if session.finish(title: title, notes: notes, start: start, end: end) {
+        if session.finish(title: title, notes: notes, start: start, end: end, updateRoutine: updateRoutine) {
             dismiss()
             onSaved()
         } else {

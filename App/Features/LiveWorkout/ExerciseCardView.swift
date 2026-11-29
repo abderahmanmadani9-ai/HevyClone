@@ -7,6 +7,8 @@ struct ExerciseCardView: View {
     let index: Int
     let count: Int
     let onReplace: () -> Void
+    /// Opens the exercise's progress and records (S19).
+    var onShowDetail: () -> Void = {}
 
     @State private var notes = ""
 
@@ -38,7 +40,8 @@ struct ExerciseCardView: View {
                     onChange: { session.updateSet($0) },
                     onToggle: { session.toggleSet(set.id) },
                     onType: { session.setType($0, for: set.id) },
-                    onDelete: { session.deleteSet(set.id) })
+                    onDelete: { session.deleteSet(set.id) },
+                    records: session.liveRecords[set.id] ?? [])
             }
             Button {
                 session.addSet(to: exercise.id)
@@ -54,10 +57,15 @@ struct ExerciseCardView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(exercise.template.title)
-                .font(TypeScale.label)
-                .foregroundStyle(Palette.accentText)
-                .accessibilityAddTraits(.isHeader)
+            Button(action: onShowDetail) {
+                Text(exercise.template.title)
+                    .font(TypeScale.label)
+                    .foregroundStyle(Palette.accentText)
+                    .multilineTextAlignment(.leading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint("Shows progress and records for this exercise")
             Spacer()
             Menu {
                 Button("Replace exercise", systemImage: "arrow.left.arrow.right", action: onReplace)

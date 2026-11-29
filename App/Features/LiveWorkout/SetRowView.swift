@@ -16,6 +16,8 @@ struct SetRowView: View {
     let onToggle: () -> Void
     let onType: (SetType) -> Void
     let onDelete: () -> Void
+    /// Records this set broke (live workout), shown as a trophy on the tick.
+    var records: [RecordKind] = []
 
     @State private var weightText = ""
     @State private var repsText = ""
@@ -29,9 +31,21 @@ struct SetRowView: View {
             ForEach(exerciseType.fields, id: \.self) { field in
                 input(for: field)
             }
-            Button(action: onToggle) { SetCheckbox(isOn: set.completed) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(set.completed ? "Set \(number) done. Untick" : "Complete set \(number)")
+            Button(action: onToggle) {
+                SetCheckbox(isOn: set.completed)
+                    .overlay(alignment: .topTrailing) {
+                        if !records.isEmpty {
+                            Image(systemName: "trophy.fill")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(Palette.record)
+                                .offset(x: -2, y: 4)
+                                .accessibilityHidden(true)
+                        }
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(set.completed ? "Set \(number) done. Untick" : "Complete set \(number)")
+            .accessibilityValue(records.isEmpty ? "" : "New record: \(records.map(\.title).joined(separator: ", "))")
         }
         .frame(minHeight: Layout.setRowHeight)
         .background(

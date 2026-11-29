@@ -88,6 +88,9 @@ struct HistoryRow: View {
                 StatTile(value: Format.workoutLength(card.durationSeconds), label: "Duration")
                 StatTile(value: Format.volume(card.volumeKg, unit: unit), label: "Volume")
                 StatTile(value: "\(card.setCount)", label: "Sets")
+                if card.recordCount > 0 {
+                    StatTile(value: "\(card.recordCount)", label: "Records")
+                }
             }
             if !card.exerciseNames.isEmpty {
                 Text(card.exerciseNames.joined(separator: ", "))

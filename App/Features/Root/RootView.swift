@@ -25,7 +25,9 @@ struct RootView: View {
         .fullScreenCover(isPresented: $session.isPresented) {
             LiveWorkoutView(onFinished: {
                 tab = .history
-                toast = "Workout saved"
+                let records = session.lastSavedRecordCount
+                toast = records == 0 ? "Workout saved"
+                    : "Workout saved · \(records) new record\(records == 1 ? "" : "s")"
             })
             .environment(session)
         }

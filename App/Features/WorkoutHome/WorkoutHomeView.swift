@@ -1,20 +1,41 @@
 import SwiftUI
 
-/// S02: start a workout. Routines (S03, S24) arrive in milestone 2; their place is stubbed here.
+/// Identifies a routine draft shown in the editor sheet.
+struct DraftRoute: Identifiable {
+    let id = UUID()
+    let draft: RoutineDraft
+}
+
+/// S02: start a workout, and the routines in their folders (S24).
 struct WorkoutHomeView: View {
     @Environment(WorkoutSession.self) private var session
-    @State private var askAboutRunning = false
+    @State private var sections: [FolderSection] = []
+    @State private var collapsed: Set<String> = []
+    @State private var editing: DraftRoute?
+    @State private var pendingStart: PendingStart?
+    @State private var pendingDelete: Routine?
+    @State private var folderPrompt: FolderPrompt?
+    @State private var folderName = ""
+    @State private var loadError: String?
+
+    enum PendingStart: Identifiable {
+        case empty, routine(String)
+        var id: String { if case .routine(let r) = self { return r }; return "empty" }
+    }
+
+    struct FolderPrompt: Identifiable {
+        let id = UUID()
+        let folder: RoutineFolder?   // nil: create
+    }
+
+    private var hasRoutines: Bool { sections.contains { !$0.routines.isEmpty } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.cardGap) {
                 SectionHeader(title: "Quick start")
                 Button {
-                    if session.bundle != nil {
-                        askAboutRunning = true
-                    } else {
-                        session.startEmptyWorkout()
-                    }
+                    begin(.empty)
                 } label: {
                     Label("Start an empty workout", systemImage: "plus")
                 }
@@ -24,12 +45,36 @@ struct WorkoutHomeView: View {
                     runningCard(bundle)
                 }
 
-                SectionHeader(title: "Routines")
-                    .padding(.top, Space.md)
-                EmptyState(symbol: "list.bullet.rectangle",
-                           title: "Routines are on the way",
-                           message: "Saving workouts you repeat comes in the next build. Until then, start empty and add exercises.")
-                    .card()
+                HStack {
+                    SectionHeader(title: "Routines")
+                    Menu {
+                        Button("New routine", systemImage: "list.bullet.rectangle") { editing = DraftRoute(draft: RoutineDraft()) }
+                        Button("New folder", systemImage: "folder.badge.plus") { folderName = ""; folderPrompt = FolderPrompt(folder: nil) }
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(TypeScale.lg)
+                            .foregroundStyle(Palette.accent)
+                            .frame(width: Layout.tapTargetMin, height: Layout.tapTargetMin)
+                    }
+                    .accessibilityLabel("New routine or folder")
+                }
+                .padding(.top, Space.md)
+
+                if let loadError {
+                    Text(loadError).font(TypeScale.sm).foregroundStyle(Palette.danger)
+                }
+
+                if !hasRoutines && sections.count <= 1 {
+                    EmptyState(symbol: "list.bullet.rectangle",
+                               title: "No routines yet",
+                               message: "Save the workouts you repeat, then start them in one tap.",
+                               actionTitle: "Create a routine") { editing = DraftRoute(draft: RoutineDraft()) }
+                        .card()
+                } else {
+                    ForEach(sections) { section in
+                        folderSection(section)
+                    }
+                }
             }
             .padding(.horizontal, Layout.screenMargin)
             .padding(.bottom, Space.xxl)
@@ -37,10 +82,136 @@ struct WorkoutHomeView: View {
         .screenBackground()
         .navigationTitle("Workout")
         .activeWorkoutBar()
-        .confirmationDialog("A workout is already running", isPresented: $askAboutRunning, titleVisibility: .visible) {
-            Button("Resume it") { session.isPresented = true }
-            Button("Discard it and start new", role: .destructive) { session.discardAndStartNew() }
+        .onAppear(perform: load)
+        .onChange(of: session.historyVersion) { _, _ in load() }
+        .sheet(item: $editing, onDismiss: load) { route in
+            RoutineEditorView(original: route.draft).environment(session)
         }
+        .confirmationDialog("A workout is already running", isPresented: Binding(
+            get: { pendingStart != nil }, set: { if !$0 { pendingStart = nil } }),
+            titleVisibility: .visible, presenting: pendingStart) { start in
+            Button("Resume it") { session.isPresented = true }
+            Button("Discard it and start this one", role: .destructive) {
+                session.discard()
+                run(start)
+            }
+        }
+        .confirmationDialog("Delete this routine?", isPresented: Binding(
+            get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            titleVisibility: .visible, presenting: pendingDelete) { routine in
+            Button("Delete \(routine.title)", role: .destructive) {
+                perform { try session.db.deleteRoutine(id: routine.id) }
+            }
+        } message: { _ in
+            Text("Workouts you did with it stay in your history.")
+        }
+        .alert(folderPrompt?.folder == nil ? "New folder" : "Rename folder", isPresented: Binding(
+            get: { folderPrompt != nil }, set: { if !$0 { folderPrompt = nil } })) {
+            TextField("Folder name", text: $folderName)
+            Button("Cancel", role: .cancel) {}
+            Button("Save") {
+                let prompt = folderPrompt
+                perform {
+                    if let f = prompt?.folder {
+                        try session.db.renameFolder(id: f.id, title: folderName)
+                    } else {
+                        try session.db.createFolder(title: folderName)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Parts
+
+    private func folderSection(_ section: FolderSection) -> some View {
+        let isCollapsed = collapsed.contains(section.id)
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            if let folder = section.folder {
+                HStack {
+                    Button {
+                        if isCollapsed { collapsed.remove(section.id) } else { collapsed.insert(section.id) }
+                    } label: {
+                        HStack(spacing: Space.xs) {
+                            Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                                .font(TypeScale.xs)
+                            Text(folder.title).font(TypeScale.label)
+                            Text("\(section.routines.count)").font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+                        }
+                        .foregroundStyle(Palette.text)
+                        .frame(minHeight: Layout.tapTargetMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
+                    Spacer()
+                    Menu {
+                        Button("Rename", systemImage: "pencil") { folderName = folder.title; folderPrompt = FolderPrompt(folder: folder) }
+                        Button("Delete folder", systemImage: "trash", role: .destructive) {
+                            perform { try session.db.deleteFolder(id: folder.id) }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .foregroundStyle(Palette.textMuted)
+                            .frame(width: Layout.tapTargetMin, height: Layout.tapTargetMin)
+                    }
+                    .accessibilityLabel("Options for folder \(folder.title)")
+                }
+            }
+            if !isCollapsed {
+                if section.routines.isEmpty, section.folder != nil {
+                    Text("No routines in this folder. Move one here from its menu.")
+                        .font(TypeScale.sm)
+                        .foregroundStyle(Palette.textMuted)
+                        .padding(.bottom, Space.xs)
+                }
+                ForEach(section.routines) { card in
+                    routineCard(card)
+                }
+            }
+        }
+    }
+
+    private func routineCard(_ card: RoutineCard) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(card.routine.title)
+                    .font(TypeScale.label)
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(2)
+                Spacer()
+                Menu {
+                    Button("Edit routine", systemImage: "pencil") { edit(card.routine.id) }
+                    Button("Duplicate", systemImage: "plus.square.on.square") {
+                        perform { try session.db.duplicateRoutine(id: card.routine.id) }
+                    }
+                    Menu("Move to folder") {
+                        Button("No folder") { move(card.routine.id, to: nil) }
+                        ForEach(sections.compactMap(\.folder)) { f in
+                            Button(f.title) { move(card.routine.id, to: f.id) }
+                        }
+                    }
+                    Divider()
+                    Button("Delete routine", systemImage: "trash", role: .destructive) { pendingDelete = card.routine }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(TypeScale.label)
+                        .foregroundStyle(Palette.textMuted)
+                        .frame(width: Layout.tapTargetMin, height: Layout.tapTargetMin)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Options for \(card.routine.title)")
+            }
+            if !card.exerciseNames.isEmpty {
+                Text(card.exerciseNames.joined(separator: ", "))
+                    .font(TypeScale.sm)
+                    .foregroundStyle(Palette.textMuted)
+                    .lineLimit(2)
+            }
+            Button("Start routine") { begin(.routine(card.routine.id)) }
+                .buttonStyle(.app(.primary, size: .md, fullWidth: true))
+        }
+        .card()
     }
 
     private func runningCard(_ bundle: WorkoutBundle) -> some View {
@@ -58,5 +229,46 @@ struct WorkoutHomeView: View {
                 .buttonStyle(.app(.tinted, size: .sm))
         }
         .card()
+    }
+
+    // MARK: Actions
+
+    private func load() {
+        do {
+            sections = try session.db.routineSections()
+            loadError = nil
+        } catch {
+            loadError = error.localizedDescription
+        }
+    }
+
+    private func begin(_ start: PendingStart) {
+        if session.bundle != nil { pendingStart = start } else { run(start) }
+    }
+
+    private func run(_ start: PendingStart) {
+        switch start {
+        case .empty: session.startEmptyWorkout()
+        case .routine(let id): session.startRoutine(id)
+        }
+    }
+
+    private func edit(_ routineId: String) {
+        if let draft = try? session.db.routineDraft(id: routineId) {
+            editing = DraftRoute(draft: draft)
+        }
+    }
+
+    private func move(_ routineId: String, to folderId: String?) {
+        perform { try session.db.moveRoutine(id: routineId, toFolder: folderId) }
+    }
+
+    private func perform(_ work: () throws -> Void) {
+        do {
+            try work()
+            load()
+        } catch {
+            loadError = error.localizedDescription
+        }
     }
 }

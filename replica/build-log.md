@@ -22,3 +22,26 @@ the first compile. Expect a round of compiler fixes from that run's log.
 
 Screenshots for replica-diff (`replica/clone-screens/`) can't be taken on Windows;
 take them on the phone once the IPA is installed.
+
+## Milestone 1 result, 2026-11-30
+
+First GitHub Actions run passed: compiled, 15 unit tests green, IPA installed and checked
+on the user's iPhone ("tout marche").
+
+## Milestone 2, 2026-11-30
+
+Renamed to **Forge** (display name; bundle id kept so the installed app updates in place),
+original anvil icon (`replica/tools/make_icon.py`).
+
+| screen | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| exercise library | 2026-11-30 | done | — | user couldn't find the bench press: names were equipment-first. Now movement-first + French search words; 37 added, 7 removed at the user's request (Arnold press, upright row, Russian twist, bench dip, dumbbell kickback, neck flexion/extension). Synced on update: used ones are archived, never lost |
+| S02 Workout home | 2026-11-30 | done | drag reorder | — |
+| S03 Routine editor | 2026-11-30 | done | supersets | — |
+| S24 Folders | 2026-11-30 | partial | drag reorder | — |
+| S05 Custom exercise | 2026-11-30 | done | photo | — |
+| S19 Exercise detail | 2026-11-30 | done | how-to text, strength level (skip) | — |
+| records engine | 2026-11-30 | done | — | "first session is a baseline" and rep maxes at a new rep count needed explicit rules |
+| S06 live records | 2026-11-30 | done | — | — |
+| S14 update routine | 2026-11-30 | done | — | — |
+| S17 detail: edit, repeat, save as routine, badges | 2026-11-30 | done | photos | edit needed a snapshot to make Cancel possible, since every change is saved at once |

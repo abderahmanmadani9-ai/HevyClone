@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct LiftlogApp: App {
+struct ForgeApp: App {
     @State private var session = WorkoutSession(db: .shared)
 
     var body: some Scene {

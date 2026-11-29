@@ -63,12 +63,12 @@ jobs:
         run: |
           mkdir -p build/Payload
           cp -R build/Liftlog.xcarchive/Products/Applications/Liftlog.app build/Payload/
-          cd build && zip -qry Liftlog.ipa Payload && ls -lh Liftlog.ipa
+          cd build && zip -qry Forge.ipa Payload && ls -lh Forge.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Liftlog-ipa
-          path: build/Liftlog.ipa
+          name: Forge-ipa
+          path: build/Forge.ipa
           retention-days: 30
 
       - uses: actions/upload-artifact@v4
@@ -83,4 +83,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/Liftlog.ipa
+          files: build/Forge.ipa

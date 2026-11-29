@@ -17,6 +17,7 @@ struct ExercisePickerView: View {
     @State private var results: [ExerciseTemplate] = []
     @State private var recent: [ExerciseTemplate] = []
     @State private var loadError: String?
+    @State private var creating = false
 
     private var filterKey: String { "\(query)|\(muscle?.rawValue ?? "")|\(equipment?.rawValue ?? "")" }
     private var isFiltering: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || muscle != nil || equipment != nil }
@@ -36,7 +37,8 @@ struct ExercisePickerView: View {
                     Section {
                         EmptyState(symbol: "magnifyingglass",
                                    title: "No exercise found",
-                                   message: "Try another word, or clear the filters.")
+                                   message: "Try another word, clear the filters, or create it.",
+                                   actionTitle: query.isEmpty ? "Create an exercise" : "Create “\(query)”") { creating = true }
                     }
                     .listRowBackground(Color.clear)
                 } else {
@@ -61,6 +63,20 @@ struct ExercisePickerView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Create") { creating = true }
+                        .accessibilityHint("Create a custom exercise")
+                }
+            }
+            .sheet(isPresented: $creating) {
+                CustomExerciseEditorView(original: CustomExerciseDraft(title: query)) { created in
+                    query = ""
+                    muscle = nil
+                    equipment = nil
+                    select(created)
+                    load()
+                }
+                .environment(session)
             }
             .safeAreaInset(edge: .bottom) {
                 if mode == .add {

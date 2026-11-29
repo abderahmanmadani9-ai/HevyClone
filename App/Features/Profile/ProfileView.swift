@@ -18,7 +18,11 @@ struct ProfileView: View {
 
             Section("Progress") {
                 stub("Statistics", symbol: "chart.bar.xaxis", id: "S20")
-                stub("Exercises and records", symbol: "trophy", id: "S19")
+                NavigationLink {
+                    ExerciseListView()
+                } label: {
+                    Label("Exercises and records", systemImage: "trophy")
+                }
                 stub("Calendar", symbol: "calendar", id: "S18")
                 stub("Body measurements", symbol: "ruler", id: "S21")
             }
@@ -36,7 +40,7 @@ struct ProfileView: View {
                     Label("Design gallery", systemImage: "paintpalette")
                 }
             } footer: {
-                Text("Liftlog \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                Text("Forge \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
             }
             .listRowBackground(Palette.surface)
         }

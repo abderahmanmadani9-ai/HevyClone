@@ -1,4 +1,4 @@
-# Liftlog
+# Forge
 
 A personal workout tracker for iPhone: start a workout, log sets with a rest timer and last
 session's numbers beside each set, save it to history. SwiftUI + SQLite (GRDB), data stays
@@ -9,13 +9,13 @@ on the phone. Planning docs are in `replica/`.
 1. Create a new **private** repository on github.com (no README), then from this folder:
 
    ```powershell
-   git remote add origin https://github.com/<you>/liftlog.git
+   git remote add origin https://github.com/<you>/forge.git
    git push -u origin main
    ```
 
 2. Open the repository's **Actions** tab. The "Build IPA" workflow runs the unit tests on an
-   iOS Simulator, then builds an unsigned `Liftlog.ipa`. Download it from the run's
-   **Artifacts** (`Liftlog-ipa`). Private repos use paid macOS minutes after the free quota;
+   iOS Simulator, then builds an unsigned `Forge.ipa`. Download it from the run's
+   **Artifacts** (`Forge-ipa`). Private repos use paid macOS minutes after the free quota;
    a public repo builds for free.
 3. To get a GitHub Release with the IPA attached, push a tag: `git tag v0.1.0` then
    `git push --tags`.

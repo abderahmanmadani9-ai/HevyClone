@@ -2,34 +2,50 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// App-wide state for the workout in progress (S06) and the settings it depends on.
+/// State for one workout on screen: the one in progress (S06), or a finished one being edited (F09).
 /// Every change is written to the database at once, so closing the app never loses a set.
+/// Editing keeps a snapshot so Cancel can put the workout back as it was.
 @Observable
-final class WorkoutSession {
+final class WorkoutSession: Identifiable {
     let db: AppDatabase
+    /// Set when this session edits a finished workout instead of the running one.
+    let editingId: String?
+    var isEditing: Bool { editingId != nil }
 
-    /// The workout in progress, or nil.
     private(set) var bundle: WorkoutBundle?
     private(set) var settings: AppSettings
     /// The live workout screen is open.
     var isPresented = false
     var errorMessage: String?
+    /// Short message shown on the workout screen (live records).
+    var banner: String?
     /// Bumped when history changes, so lists reload.
     private(set) var historyVersion = 0
+    /// Records broken by sets ticked in this session, by set id.
+    private(set) var liveRecords: [String: [RecordKind]] = [:]
+    /// Records held by the last saved workout (for the "saved" toast).
+    private(set) var lastSavedRecordCount = 0
 
     // Rest timer
     private(set) var restEndsAt: Date?
     private(set) var restTotalSeconds = 0
     private(set) var restExerciseId: String?
     @ObservationIgnored private var restTask: Task<Void, Never>?
+    @ObservationIgnored private var historyBestsCache: [String: [RecordKey: RecordBest]] = [:]
+    @ObservationIgnored private var snapshot: WorkoutBundle?
 
-    init(db: AppDatabase) {
+    init(db: AppDatabase, editing workoutId: String? = nil) {
         self.db = db
+        self.editingId = workoutId
         self.settings = (try? db.settings()) ?? AppSettings(
             weightUnit: .kg, distanceUnit: .km, defaultRestSeconds: 90,
             includeWarmupsInStats: false, keepAwake: true, updatedAt: Date())
         reload()
-        restoreRest()
+        if isEditing {
+            snapshot = bundle
+        } else {
+            restoreRest()
+        }
     }
 
     // MARK: Derived values
@@ -61,17 +77,43 @@ final class WorkoutSession {
         return exercise.sets[..<i].last { $0.isComplete(for: exercise.template.type) }
     }
 
+    func routineDiffers() -> Bool {
+        guard let bundle, bundle.workout.routineId != nil else { return false }
+        return (try? db.workoutDiffersFromRoutine(bundle)) ?? false
+    }
+
     // MARK: Loading
 
     func reload() {
-        perform { bundle = try db.activeWorkout() }
+        perform {
+            if let editingId {
+                bundle = try db.workoutDetail(id: editingId, withPrevious: true)
+            } else {
+                bundle = try db.activeWorkout()
+            }
+        }
     }
 
     // MARK: Starting and ending
 
     func startEmptyWorkout() {
+        start { _ = try db.startEmptyWorkout() }
+    }
+
+    func startRoutine(_ routineId: String) {
+        start { _ = try db.startWorkout(fromRoutine: routineId) }
+    }
+
+    func copyWorkout(_ workoutId: String) {
+        start { _ = try db.startWorkout(copying: workoutId) }
+    }
+
+    private func start(_ make: () throws -> Void) {
+        guard !isEditing else { return }
         perform {
-            _ = try db.startEmptyWorkout()
+            try make()
+            liveRecords = [:]
+            historyBestsCache = [:]
             bundle = try db.activeWorkout()
             isPresented = true
         }
@@ -82,14 +124,19 @@ final class WorkoutSession {
         startEmptyWorkout()
     }
 
-    /// Returns true when saved.
+    /// Saves the running workout, or the edits of a finished one. Returns true when saved.
     @discardableResult
-    func finish(title: String, notes: String?, start: Date, end: Date) -> Bool {
-        guard let id = bundle?.workout.id else { return false }
+    func finish(title: String, notes: String?, start: Date, end: Date, updateRoutine: Bool = false) -> Bool {
+        guard let b = bundle else { return false }
         do {
-            try db.finishWorkout(id: id, title: title, notes: notes, start: start, end: end)
+            let removed = (snapshot?.templateIds ?? []).subtracting(b.templateIds)
+            lastSavedRecordCount = try db.finishWorkout(id: b.workout.id, title: title, notes: notes,
+                                                        start: start, end: end, alsoRecompute: removed)
+            if updateRoutine { try db.updateRoutine(fromWorkout: b.workout.id) }
             clearRest(persist: false)
-            bundle = nil
+            if !isEditing { bundle = nil }
+            snapshot = nil
+            liveRecords = [:]
             isPresented = false
             historyVersion += 1
             return true
@@ -100,13 +147,21 @@ final class WorkoutSession {
     }
 
     func discard() {
-        guard let id = bundle?.workout.id else { return }
+        guard !isEditing, let id = bundle?.workout.id else { return }
         perform {
             clearRest(persist: false)
             try db.discardWorkout(id: id)
             bundle = nil
+            liveRecords = [:]
             isPresented = false
         }
+    }
+
+    /// Editing only: puts the workout back as it was when editing started.
+    func cancelEdits() {
+        guard isEditing, let snapshot else { return }
+        perform { try db.restoreWorkout(snapshot) }
+        self.snapshot = nil
     }
 
     // MARK: Exercises
@@ -115,14 +170,14 @@ final class WorkoutSession {
         guard let id = bundle?.workout.id, !templateIds.isEmpty else { return }
         perform {
             try db.addExercises(templateIds, to: id)
-            bundle = try db.activeWorkout()
+            reload()
         }
     }
 
     func replaceExercise(_ exerciseId: String, with templateId: String) {
         perform {
             try db.replaceExercise(exerciseId, with: templateId)
-            bundle = try db.activeWorkout()
+            reload()
         }
     }
 
@@ -130,14 +185,14 @@ final class WorkoutSession {
         perform {
             if restExerciseId == exerciseId { clearRest(persist: true) }
             try db.removeExercise(exerciseId)
-            bundle = try db.activeWorkout()
+            reload()
         }
     }
 
     func moveExercise(_ exerciseId: String, by offset: Int) {
         perform {
             try db.moveExercise(exerciseId, by: offset)
-            bundle = try db.activeWorkout()
+            reload()
         }
     }
 
@@ -188,6 +243,7 @@ final class WorkoutSession {
             try db.saveSet(set)
             bundle?.exercises[ei].sets[si] = set
         }
+        if set.completed { refreshRecords(for: set.id) }
     }
 
     func setType(_ type: SetType, for setId: String) {
@@ -204,11 +260,12 @@ final class WorkoutSession {
         perform {
             try db.deleteSet(setId)
             bundle?.exercises[ei].sets.remove(at: si)
+            liveRecords[setId] = nil
         }
     }
 
     /// Ticks or unticks a set. An empty row takes last time's values; a row that still has
-    /// empty fields can't be ticked. Ticking starts the exercise's rest timer.
+    /// empty fields can't be ticked. Ticking starts the exercise's rest timer and checks for records.
     func toggleSet(_ setId: String) {
         guard let found = indices(of: setId) else { return }
         let (ei, si) = found
@@ -235,9 +292,32 @@ final class WorkoutSession {
         }
         if set.completed {
             Haptics.setCompleted()
-            if let rest = exercise.item.restSeconds, rest > 0 {
+            if !isEditing, let rest = exercise.item.restSeconds, rest > 0 {
                 startRest(seconds: rest, exerciseId: exercise.id)
             }
+        }
+        refreshRecords(for: setId)
+    }
+
+    /// Recomputes the live records of one set (live workout only).
+    private func refreshRecords(for setId: String) {
+        guard !isEditing, let found = indices(of: setId) else { return }
+        let exercise = bundle!.exercises[found.0]
+        let set = exercise.sets[found.1]
+        let templateId = exercise.template.id
+        if historyBestsCache[templateId] == nil {
+            historyBestsCache[templateId] = (try? db.historyBests(templateId: templateId, type: exercise.template.type,
+                                                                   excludingWorkout: bundle?.workout.id)) ?? [:]
+        }
+        let earlier = exercise.sets.prefix(found.1).filter(\.completed)
+        let kinds = RecordEngine.liveRecords(for: set, type: exercise.template.type,
+                                             historyBests: historyBestsCache[templateId] ?? [:],
+                                             earlierToday: Array(earlier))
+        let had = liveRecords[setId] ?? []
+        liveRecords[setId] = kinds.isEmpty ? nil : kinds
+        if !kinds.isEmpty && Set(kinds) != Set(had) {
+            Haptics.record()
+            banner = "New record · \(exercise.template.title) · \(kinds.map(\.badge).joined(separator: ", "))"
         }
     }
 
@@ -279,10 +359,10 @@ final class WorkoutSession {
     private func clearRest(persist: Bool) {
         restTask?.cancel()
         restTask = nil
-        RestNotifications.cancel()
+        if restEndsAt != nil { RestNotifications.cancel() }
         restEndsAt = nil
         restExerciseId = nil
-        if persist, let id = bundle?.workout.id {
+        if persist, !isEditing, let id = bundle?.workout.id {
             try? db.saveRest(workoutId: id, endsAt: nil, exerciseId: nil)
         }
     }

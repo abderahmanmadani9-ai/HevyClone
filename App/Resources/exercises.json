@@ -1,107 +1,204 @@
 [
  {
   "id": "barbell_bench_press",
-  "title": "Barbell Bench Press",
+  "title": "Bench Press (Barbell)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "triceps",
    "shoulders"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe couche",
+   "developpe couche barre",
+   "bench",
+   "dc",
+   "flat bench"
+  ]
  },
  {
   "id": "incline_barbell_bench_press",
-  "title": "Incline Barbell Bench Press",
+  "title": "Incline Bench Press (Barbell)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "shoulders",
    "triceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe incline",
+   "developpe incline barre"
+  ]
  },
  {
   "id": "decline_barbell_bench_press",
-  "title": "Decline Barbell Bench Press",
+  "title": "Decline Bench Press (Barbell)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "triceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe decline"
+  ]
  },
  {
   "id": "dumbbell_bench_press",
-  "title": "Dumbbell Bench Press",
+  "title": "Bench Press (Dumbbell)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "triceps",
    "shoulders"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "developpe couche halteres",
+   "db bench"
+  ]
  },
  {
   "id": "incline_dumbbell_press",
-  "title": "Incline Dumbbell Press",
+  "title": "Incline Bench Press (Dumbbell)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "shoulders",
    "triceps"
   ],
-  "equipment": "dumbbell"
- },
- {
-  "id": "dumbbell_fly",
-  "title": "Dumbbell Fly",
-  "type": "weight_reps",
-  "primary": "chest",
-  "secondary": [
-   "shoulders"
-  ],
-  "equipment": "dumbbell"
- },
- {
-  "id": "cable_crossover",
-  "title": "Cable Crossover",
-  "type": "weight_reps",
-  "primary": "chest",
-  "secondary": [
-   "shoulders"
-  ],
-  "equipment": "machine"
- },
- {
-  "id": "machine_chest_press",
-  "title": "Machine Chest Press",
-  "type": "weight_reps",
-  "primary": "chest",
-  "secondary": [
-   "triceps",
-   "shoulders"
-  ],
-  "equipment": "machine"
- },
- {
-  "id": "pec_deck",
-  "title": "Pec Deck",
-  "type": "weight_reps",
-  "primary": "chest",
-  "secondary": [],
-  "equipment": "machine"
+  "equipment": "dumbbell",
+  "aliases": [
+   "developpe incline halteres"
+  ]
  },
  {
   "id": "smith_machine_bench_press",
-  "title": "Smith Machine Bench Press",
+  "title": "Bench Press (Smith Machine)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "triceps",
    "shoulders"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "developpe couche smith",
+   "cadre guide"
+  ]
+ },
+ {
+  "id": "incline_smith_bench_press",
+  "title": "Incline Bench Press (Smith Machine)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "developpe incline smith"
+  ]
+ },
+ {
+  "id": "floor_press_barbell",
+  "title": "Floor Press (Barbell)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "aliases": [
+   "developpe au sol"
+  ]
+ },
+ {
+  "id": "machine_chest_press",
+  "title": "Chest Press (Machine)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "presse pectoraux",
+   "developpe machine"
+  ]
+ },
+ {
+  "id": "incline_chest_press_machine",
+  "title": "Incline Chest Press (Machine)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "presse incline machine"
+  ]
+ },
+ {
+  "id": "dumbbell_fly",
+  "title": "Chest Fly (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "aliases": [
+   "ecarte halteres",
+   "ecarte couche"
+  ]
+ },
+ {
+  "id": "pec_deck",
+  "title": "Chest Fly (Machine)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "pec deck",
+   "butterfly",
+   "ecarte machine"
+  ]
+ },
+ {
+  "id": "cable_crossover",
+  "title": "Cable Fly (Crossover)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "ecarte poulie",
+   "vis a vis",
+   "cable crossover"
+  ]
+ },
+ {
+  "id": "low_to_high_cable_fly",
+  "title": "Cable Fly (Low to High)",
+  "type": "weight_reps",
+  "primary": "chest",
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "ecarte poulie basse"
+  ]
  },
  {
   "id": "push_up",
@@ -112,42 +209,70 @@
    "triceps",
    "shoulders"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "pompes",
+   "pompe"
+  ]
  },
  {
   "id": "chest_dip",
-  "title": "Chest Dip",
+  "title": "Dip (Chest)",
   "type": "bodyweight_reps",
   "primary": "chest",
   "secondary": [
    "triceps",
    "shoulders"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "dips",
+   "dips pectoraux"
+  ]
  },
  {
   "id": "weighted_dip",
-  "title": "Weighted Dip",
+  "title": "Dip (Weighted)",
   "type": "weight_reps",
   "primary": "chest",
   "secondary": [
    "triceps"
   ],
-  "equipment": "plate"
+  "equipment": "plate",
+  "aliases": [
+   "dips lestes"
+  ]
  },
  {
   "id": "assisted_dip",
-  "title": "Assisted Dip",
+  "title": "Dip (Assisted)",
   "type": "bodyweight_assisted_reps",
   "primary": "triceps",
   "secondary": [
    "chest"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "dips assistes"
+  ]
+ },
+ {
+  "id": "dumbbell_pullover",
+  "title": "Pullover (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "lats",
+  "secondary": [
+   "chest",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "aliases": [
+   "pull over haltere"
+  ]
  },
  {
   "id": "deadlift",
-  "title": "Deadlift",
+  "title": "Deadlift (Barbell)",
   "type": "weight_reps",
   "primary": "lower_back",
   "secondary": [
@@ -155,11 +280,16 @@
    "hamstrings",
    "traps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "souleve de terre",
+   "sdt",
+   "deadlift conventionnel"
+  ]
  },
  {
   "id": "trap_bar_deadlift",
-  "title": "Trap Bar Deadlift",
+  "title": "Deadlift (Trap Bar)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
@@ -167,11 +297,15 @@
    "hamstrings",
    "lower_back"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "hex bar",
+   "souleve de terre trap bar"
+  ]
  },
  {
   "id": "sumo_deadlift",
-  "title": "Sumo Deadlift",
+  "title": "Sumo Deadlift (Barbell)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [
@@ -179,40 +313,54 @@
    "adductors",
    "lower_back"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "souleve de terre sumo"
+  ]
  },
  {
   "id": "rack_pull",
-  "title": "Rack Pull",
+  "title": "Rack Pull (Barbell)",
   "type": "weight_reps",
   "primary": "lower_back",
   "secondary": [
    "traps",
    "glutes"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "souleve partiel"
+  ]
  },
  {
   "id": "barbell_row",
-  "title": "Barbell Row",
+  "title": "Bent Over Row (Barbell)",
   "type": "weight_reps",
   "primary": "upper_back",
   "secondary": [
    "lats",
    "biceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "rowing barre",
+   "rowing buste penche",
+   "barbell row"
+  ]
  },
  {
   "id": "pendlay_row",
-  "title": "Pendlay Row",
+  "title": "Pendlay Row (Barbell)",
   "type": "weight_reps",
   "primary": "upper_back",
   "secondary": [
    "lats",
    "biceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "rowing pendlay"
+  ]
  },
  {
   "id": "t_bar_row",
@@ -223,69 +371,167 @@
    "lats",
    "biceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "rowing t",
+   "rowing barre t"
+  ]
+ },
+ {
+  "id": "chest_supported_t_bar_row",
+  "title": "T-Bar Row (Chest Supported)",
+  "type": "weight_reps",
+  "primary": "upper_back",
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "rowing t poitrine appuyee"
+  ]
  },
  {
   "id": "one_arm_dumbbell_row",
-  "title": "One-Arm Dumbbell Row",
+  "title": "Single-Arm Row (Dumbbell)",
   "type": "weight_reps",
   "primary": "lats",
   "secondary": [
    "upper_back",
    "biceps"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "rowing haltere",
+   "rowing un bras"
+  ]
  },
  {
   "id": "chest_supported_dumbbell_row",
-  "title": "Chest-Supported Dumbbell Row",
+  "title": "Chest-Supported Row (Dumbbell)",
   "type": "weight_reps",
   "primary": "upper_back",
   "secondary": [
    "lats",
    "biceps"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "rowing incline halteres"
+  ]
+ },
+ {
+  "id": "seal_row",
+  "title": "Seal Row (Barbell)",
+  "type": "weight_reps",
+  "primary": "upper_back",
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "barbell",
+  "aliases": [
+   "rowing allonge"
+  ]
  },
  {
   "id": "seated_cable_row",
-  "title": "Seated Cable Row",
+  "title": "Seated Row (Cable)",
   "type": "weight_reps",
   "primary": "upper_back",
   "secondary": [
    "lats",
    "biceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tirage horizontal",
+   "rowing poulie",
+   "low row"
+  ]
+ },
+ {
+  "id": "machine_row",
+  "title": "Seated Row (Machine)",
+  "type": "weight_reps",
+  "primary": "upper_back",
+  "secondary": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "rowing machine"
+  ]
+ },
+ {
+  "id": "single_arm_cable_row",
+  "title": "Single-Arm Row (Cable)",
+  "type": "weight_reps",
+  "primary": "lats",
+  "secondary": [
+   "upper_back",
+   "biceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "rowing poulie un bras"
+  ]
  },
  {
   "id": "lat_pulldown",
-  "title": "Lat Pulldown",
+  "title": "Lat Pulldown (Cable)",
   "type": "weight_reps",
   "primary": "lats",
   "secondary": [
    "biceps",
    "upper_back"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tirage vertical",
+   "tirage poitrine",
+   "tirage nuque"
+  ]
  },
  {
   "id": "close_grip_lat_pulldown",
-  "title": "Close-Grip Lat Pulldown",
+  "title": "Lat Pulldown (Close Grip)",
   "type": "weight_reps",
   "primary": "lats",
   "secondary": [
    "biceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tirage vertical prise serree",
+   "prise neutre"
+  ]
+ },
+ {
+  "id": "single_arm_lat_pulldown",
+  "title": "Single-Arm Lat Pulldown (Cable)",
+  "type": "weight_reps",
+  "primary": "lats",
+  "secondary": [
+   "biceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "tirage vertical un bras"
+  ]
  },
  {
   "id": "straight_arm_pulldown",
-  "title": "Straight-Arm Pulldown",
+  "title": "Straight-Arm Pulldown (Cable)",
   "type": "weight_reps",
   "primary": "lats",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "pull over poulie",
+   "tirage bras tendus"
+  ]
  },
  {
   "id": "pull_up",
@@ -296,7 +542,11 @@
    "biceps",
    "upper_back"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "traction",
+   "tractions pronation"
+  ]
  },
  {
   "id": "chin_up",
@@ -306,28 +556,38 @@
   "secondary": [
    "biceps"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "traction supination",
+   "tractions supination"
+  ]
  },
  {
   "id": "weighted_pull_up",
-  "title": "Weighted Pull-Up",
+  "title": "Pull-Up (Weighted)",
   "type": "weight_reps",
   "primary": "lats",
   "secondary": [
    "biceps",
    "upper_back"
   ],
-  "equipment": "plate"
+  "equipment": "plate",
+  "aliases": [
+   "tractions lestees"
+  ]
  },
  {
   "id": "assisted_pull_up",
-  "title": "Assisted Pull-Up",
+  "title": "Pull-Up (Assisted)",
   "type": "bodyweight_assisted_reps",
   "primary": "lats",
   "secondary": [
    "biceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tractions assistees"
+  ]
  },
  {
   "id": "inverted_row",
@@ -337,17 +597,25 @@
   "secondary": [
    "biceps"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "rowing inverse",
+   "australian pull up"
+  ]
  },
  {
   "id": "suspension_row",
-  "title": "Suspension Row",
+  "title": "Row (Suspension)",
   "type": "bodyweight_reps",
   "primary": "upper_back",
   "secondary": [
    "biceps"
   ],
-  "equipment": "suspension"
+  "equipment": "suspension",
+  "aliases": [
+   "trx row",
+   "rowing trx"
+  ]
  },
  {
   "id": "back_extension",
@@ -358,44 +626,76 @@
    "glutes",
    "hamstrings"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "extension lombaires",
+   "hyperextension",
+   "banc a lombaires"
+  ]
  },
  {
   "id": "weighted_back_extension",
-  "title": "Weighted Back Extension",
+  "title": "Back Extension (Weighted)",
   "type": "weight_reps",
   "primary": "lower_back",
   "secondary": [
    "glutes",
    "hamstrings"
   ],
-  "equipment": "plate"
+  "equipment": "plate",
+  "aliases": [
+   "extension lombaires lestee"
+  ]
+ },
+ {
+  "id": "reverse_hyperextension",
+  "title": "Reverse Hyperextension (Machine)",
+  "type": "weight_reps",
+  "primary": "glutes",
+  "secondary": [
+   "hamstrings",
+   "lower_back"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "reverse hyper"
+  ]
  },
  {
   "id": "barbell_shrug",
-  "title": "Barbell Shrug",
+  "title": "Shrug (Barbell)",
   "type": "weight_reps",
   "primary": "traps",
   "secondary": [],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "haussement epaules",
+   "shrugs"
+  ]
  },
  {
   "id": "dumbbell_shrug",
-  "title": "Dumbbell Shrug",
+  "title": "Shrug (Dumbbell)",
   "type": "weight_reps",
   "primary": "traps",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "haussement epaules halteres"
+  ]
  },
  {
   "id": "face_pull",
-  "title": "Face Pull",
+  "title": "Face Pull (Cable)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "upper_back"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tirage visage"
+  ]
  },
  {
   "id": "band_pull_apart",
@@ -405,47 +705,79 @@
   "secondary": [
    "shoulders"
   ],
-  "equipment": "resistance_band"
+  "equipment": "resistance_band",
+  "aliases": [
+   "ecartement elastique"
+  ]
  },
  {
   "id": "overhead_press",
-  "title": "Overhead Press",
+  "title": "Overhead Press (Barbell)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "triceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe militaire",
+   "ohp",
+   "military press"
+  ]
  },
  {
   "id": "seated_dumbbell_shoulder_press",
-  "title": "Seated Dumbbell Shoulder Press",
+  "title": "Shoulder Press (Dumbbell)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "triceps"
   ],
-  "equipment": "dumbbell"
- },
- {
-  "id": "arnold_press",
-  "title": "Arnold Press",
-  "type": "weight_reps",
-  "primary": "shoulders",
-  "secondary": [
-   "triceps"
-  ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "developpe epaules halteres",
+   "developpe assis"
+  ]
  },
  {
   "id": "machine_shoulder_press",
-  "title": "Machine Shoulder Press",
+  "title": "Shoulder Press (Machine)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "triceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "developpe epaules machine"
+  ]
+ },
+ {
+  "id": "smith_shoulder_press",
+  "title": "Shoulder Press (Smith Machine)",
+  "type": "weight_reps",
+  "primary": "shoulders",
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "developpe militaire smith"
+  ]
+ },
+ {
+  "id": "push_press",
+  "title": "Push Press (Barbell)",
+  "type": "weight_reps",
+  "primary": "shoulders",
+  "secondary": [
+   "triceps",
+   "quadriceps"
+  ],
+  "equipment": "barbell",
+  "aliases": [
+   "developpe pousse"
+  ]
  },
  {
   "id": "landmine_press",
@@ -456,61 +788,96 @@
    "chest",
    "triceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe landmine"
+  ]
  },
  {
   "id": "dumbbell_lateral_raise",
-  "title": "Dumbbell Lateral Raise",
+  "title": "Lateral Raise (Dumbbell)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "elevations laterales",
+   "elevation laterale"
+  ]
  },
  {
   "id": "cable_lateral_raise",
-  "title": "Cable Lateral Raise",
+  "title": "Lateral Raise (Cable)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "elevations laterales poulie"
+  ]
+ },
+ {
+  "id": "machine_lateral_raise",
+  "title": "Lateral Raise (Machine)",
+  "type": "weight_reps",
+  "primary": "shoulders",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "elevations laterales machine"
+  ]
  },
  {
   "id": "dumbbell_front_raise",
-  "title": "Dumbbell Front Raise",
+  "title": "Front Raise (Dumbbell)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "elevations frontales"
+  ]
  },
  {
   "id": "rear_delt_dumbbell_fly",
-  "title": "Rear Delt Dumbbell Fly",
+  "title": "Rear Delt Fly (Dumbbell)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "upper_back"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "oiseau",
+   "oiseau halteres"
+  ]
  },
  {
   "id": "reverse_pec_deck",
-  "title": "Reverse Pec Deck",
+  "title": "Rear Delt Fly (Machine)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
    "upper_back"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "reverse pec deck",
+   "oiseau machine"
+  ]
  },
  {
-  "id": "barbell_upright_row",
-  "title": "Barbell Upright Row",
+  "id": "rear_delt_cable_fly",
+  "title": "Rear Delt Fly (Cable)",
   "type": "weight_reps",
   "primary": "shoulders",
   "secondary": [
-   "traps"
+   "upper_back"
   ],
-  "equipment": "barbell"
+  "equipment": "machine",
+  "aliases": [
+   "oiseau poulie"
+  ]
  },
  {
   "id": "pike_push_up",
@@ -520,7 +887,10 @@
   "secondary": [
    "triceps"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "pompes piquees"
+  ]
  },
  {
   "id": "handstand_push_up",
@@ -530,177 +900,321 @@
   "secondary": [
    "triceps"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "pompes en equilibre"
+  ]
  },
  {
   "id": "barbell_curl",
-  "title": "Barbell Curl",
+  "title": "Bicep Curl (Barbell)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [
    "forearms"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "curl barre",
+   "curl biceps"
+  ]
  },
  {
   "id": "ez_bar_curl",
-  "title": "EZ-Bar Curl",
+  "title": "Bicep Curl (EZ Bar)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [
    "forearms"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "curl barre ez"
+  ]
  },
  {
   "id": "dumbbell_curl",
-  "title": "Dumbbell Curl",
+  "title": "Bicep Curl (Dumbbell)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [
    "forearms"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl halteres"
+  ]
  },
  {
   "id": "hammer_curl",
-  "title": "Hammer Curl",
+  "title": "Hammer Curl (Dumbbell)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [
    "forearms"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl marteau"
+  ]
  },
  {
   "id": "incline_dumbbell_curl",
-  "title": "Incline Dumbbell Curl",
+  "title": "Incline Curl (Dumbbell)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl incline"
+  ]
  },
  {
   "id": "preacher_curl",
-  "title": "Preacher Curl",
+  "title": "Preacher Curl (EZ Bar)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "curl pupitre",
+   "larry scott"
+  ]
+ },
+ {
+  "id": "machine_preacher_curl",
+  "title": "Preacher Curl (Machine)",
+  "type": "weight_reps",
+  "primary": "biceps",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "curl pupitre machine"
+  ]
+ },
+ {
+  "id": "dumbbell_preacher_curl",
+  "title": "Preacher Curl (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "biceps",
+  "secondary": [],
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl pupitre haltere"
+  ]
  },
  {
   "id": "cable_curl",
-  "title": "Cable Curl",
+  "title": "Bicep Curl (Cable)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "curl poulie"
+  ]
+ },
+ {
+  "id": "bayesian_curl",
+  "title": "Bayesian Curl (Cable)",
+  "type": "weight_reps",
+  "primary": "biceps",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "curl poulie derriere"
+  ]
+ },
+ {
+  "id": "spider_curl",
+  "title": "Spider Curl (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "biceps",
+  "secondary": [],
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl araignee"
+  ]
  },
  {
   "id": "concentration_curl",
-  "title": "Concentration Curl",
+  "title": "Concentration Curl (Dumbbell)",
   "type": "weight_reps",
   "primary": "biceps",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "curl concentre"
+  ]
  },
  {
   "id": "band_curl",
-  "title": "Band Curl",
+  "title": "Bicep Curl (Band)",
   "type": "reps_only",
   "primary": "biceps",
   "secondary": [],
-  "equipment": "resistance_band"
+  "equipment": "resistance_band",
+  "aliases": [
+   "curl elastique"
+  ]
  },
  {
   "id": "triceps_pushdown",
-  "title": "Triceps Pushdown",
+  "title": "Triceps Pushdown (Cable)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "extension triceps poulie",
+   "pushdown"
+  ]
+ },
+ {
+  "id": "rope_pushdown",
+  "title": "Triceps Pushdown (Rope)",
+  "type": "weight_reps",
+  "primary": "triceps",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "extension triceps corde"
+  ]
  },
  {
   "id": "overhead_cable_triceps_extension",
-  "title": "Overhead Cable Triceps Extension",
+  "title": "Overhead Triceps Extension (Cable)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "extension triceps nuque poulie"
+  ]
  },
  {
   "id": "overhead_dumbbell_triceps_extension",
-  "title": "Overhead Dumbbell Triceps Extension",
+  "title": "Overhead Triceps Extension (Dumbbell)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "extension triceps nuque haltere"
+  ]
  },
  {
   "id": "skull_crusher",
-  "title": "Skull Crusher",
+  "title": "Skull Crusher (EZ Bar)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "barre au front",
+   "extension triceps couche"
+  ]
+ },
+ {
+  "id": "dumbbell_skull_crusher",
+  "title": "Skull Crusher (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "triceps",
+  "secondary": [],
+  "equipment": "dumbbell",
+  "aliases": [
+   "extension triceps couche halteres"
+  ]
  },
  {
   "id": "close_grip_bench_press",
-  "title": "Close-Grip Bench Press",
+  "title": "Close-Grip Bench Press (Barbell)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [
    "chest",
    "shoulders"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "developpe couche prise serree"
+  ]
  },
  {
-  "id": "bench_dip",
-  "title": "Bench Dip",
-  "type": "bodyweight_reps",
+  "id": "jm_press",
+  "title": "JM Press (Barbell)",
+  "type": "weight_reps",
   "primary": "triceps",
   "secondary": [
    "chest"
   ],
-  "equipment": "none"
+  "equipment": "barbell",
+  "aliases": [
+   "jm press"
+  ]
  },
  {
-  "id": "dumbbell_triceps_kickback",
-  "title": "Dumbbell Triceps Kickback",
+  "id": "cable_triceps_kickback",
+  "title": "Triceps Kickback (Cable)",
   "type": "weight_reps",
   "primary": "triceps",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "machine",
+  "aliases": [
+   "kickback poulie"
+  ]
+ },
+ {
+  "id": "seated_dip_machine",
+  "title": "Seated Dip (Machine)",
+  "type": "weight_reps",
+  "primary": "triceps",
+  "secondary": [
+   "chest"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "dips machine"
+  ]
  },
  {
   "id": "wrist_curl",
-  "title": "Wrist Curl",
+  "title": "Wrist Curl (Dumbbell)",
   "type": "weight_reps",
   "primary": "forearms",
   "secondary": [],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "flexion poignets"
+  ]
  },
  {
   "id": "reverse_barbell_curl",
-  "title": "Reverse Barbell Curl",
+  "title": "Reverse Curl (Barbell)",
   "type": "weight_reps",
   "primary": "forearms",
   "secondary": [
    "biceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "curl pronation"
+  ]
  },
  {
   "id": "farmers_carry",
-  "title": "Farmers Carry",
+  "title": "Farmer's Carry (Dumbbell)",
   "type": "short_distance_weight",
   "primary": "forearms",
   "secondary": [
    "traps",
    "full_body"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "marche du fermier",
+   "farmer walk"
+  ]
  },
  {
   "id": "dead_hang",
@@ -710,121 +1224,190 @@
   "secondary": [
    "lats"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "suspension barre"
+  ]
  },
  {
   "id": "back_squat",
-  "title": "Back Squat",
+  "title": "Squat (Barbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes",
    "hamstrings"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "squat",
+   "back squat",
+   "squat barre"
+  ]
  },
  {
   "id": "front_squat",
-  "title": "Front Squat",
+  "title": "Front Squat (Barbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes",
    "abdominals"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "squat avant"
+  ]
  },
  {
   "id": "goblet_squat",
-  "title": "Goblet Squat",
+  "title": "Goblet Squat (Dumbbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "squat gobelet"
+  ]
  },
  {
   "id": "hack_squat",
-  "title": "Hack Squat",
+  "title": "Hack Squat (Machine)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "hack squat"
+  ]
+ },
+ {
+  "id": "pendulum_squat",
+  "title": "Pendulum Squat (Machine)",
+  "type": "weight_reps",
+  "primary": "quadriceps",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "squat pendule"
+  ]
+ },
+ {
+  "id": "belt_squat",
+  "title": "Belt Squat (Machine)",
+  "type": "weight_reps",
+  "primary": "quadriceps",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "squat ceinture"
+  ]
  },
  {
   "id": "smith_machine_squat",
-  "title": "Smith Machine Squat",
+  "title": "Squat (Smith Machine)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "squat smith",
+   "squat cadre guide"
+  ]
  },
  {
   "id": "leg_press",
-  "title": "Leg Press",
+  "title": "Leg Press (Machine)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes",
    "hamstrings"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "presse a cuisses",
+   "presse jambes"
+  ]
  },
  {
   "id": "bulgarian_split_squat",
-  "title": "Bulgarian Split Squat",
+  "title": "Bulgarian Split Squat (Dumbbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "fentes bulgares",
+   "split squat"
+  ]
  },
  {
   "id": "walking_lunge",
-  "title": "Walking Lunge",
+  "title": "Walking Lunge (Dumbbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes",
    "hamstrings"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "fentes marchees",
+   "fentes"
+  ]
  },
  {
   "id": "reverse_lunge",
-  "title": "Reverse Lunge",
+  "title": "Reverse Lunge (Dumbbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "fentes arriere"
+  ]
  },
  {
   "id": "step_up",
-  "title": "Step-Up",
+  "title": "Step-Up (Dumbbell)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "montee sur banc"
+  ]
  },
  {
   "id": "bodyweight_squat",
-  "title": "Bodyweight Squat",
+  "title": "Squat (Bodyweight)",
   "type": "bodyweight_reps",
   "primary": "quadriceps",
   "secondary": [
    "glutes"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "air squat",
+   "squat poids du corps"
+  ]
  },
  {
   "id": "pistol_squat",
@@ -834,64 +1417,139 @@
   "secondary": [
    "glutes"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "squat une jambe"
+  ]
+ },
+ {
+  "id": "sissy_squat",
+  "title": "Sissy Squat",
+  "type": "bodyweight_reps",
+  "primary": "quadriceps",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "sissy squat"
+  ]
  },
  {
   "id": "leg_extension",
-  "title": "Leg Extension",
+  "title": "Leg Extension (Machine)",
   "type": "weight_reps",
   "primary": "quadriceps",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "extension quadriceps",
+   "leg extension"
+  ]
  },
  {
   "id": "romanian_deadlift",
-  "title": "Romanian Deadlift",
+  "title": "Romanian Deadlift (Barbell)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [
    "glutes",
    "lower_back"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "rdl",
+   "souleve de terre roumain"
+  ]
  },
  {
   "id": "dumbbell_romanian_deadlift",
-  "title": "Dumbbell Romanian Deadlift",
+  "title": "Romanian Deadlift (Dumbbell)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [
    "glutes",
    "lower_back"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "rdl halteres",
+   "souleve de terre roumain halteres"
+  ]
+ },
+ {
+  "id": "stiff_leg_deadlift",
+  "title": "Stiff-Leg Deadlift (Barbell)",
+  "type": "weight_reps",
+  "primary": "hamstrings",
+  "secondary": [
+   "glutes",
+   "lower_back"
+  ],
+  "equipment": "barbell",
+  "aliases": [
+   "souleve de terre jambes tendues"
+  ]
+ },
+ {
+  "id": "single_leg_rdl",
+  "title": "Single-Leg Romanian Deadlift (Dumbbell)",
+  "type": "weight_reps",
+  "primary": "hamstrings",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "aliases": [
+   "rdl une jambe"
+  ]
  },
  {
   "id": "good_morning",
-  "title": "Good Morning",
+  "title": "Good Morning (Barbell)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [
    "lower_back",
    "glutes"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "good morning"
+  ]
  },
  {
   "id": "lying_leg_curl",
-  "title": "Lying Leg Curl",
+  "title": "Lying Leg Curl (Machine)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "leg curl allonge",
+   "ischios allonge"
+  ]
  },
  {
   "id": "seated_leg_curl",
-  "title": "Seated Leg Curl",
+  "title": "Seated Leg Curl (Machine)",
   "type": "weight_reps",
   "primary": "hamstrings",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "leg curl assis",
+   "ischios assis"
+  ]
+ },
+ {
+  "id": "standing_leg_curl",
+  "title": "Standing Leg Curl (Machine)",
+  "type": "weight_reps",
+  "primary": "hamstrings",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "leg curl debout"
+  ]
  },
  {
   "id": "nordic_hamstring_curl",
@@ -899,17 +1557,51 @@
   "type": "bodyweight_reps",
   "primary": "hamstrings",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "nordic curl",
+   "nordiques"
+  ]
+ },
+ {
+  "id": "glute_ham_raise",
+  "title": "Glute-Ham Raise",
+  "type": "bodyweight_reps",
+  "primary": "hamstrings",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "ghr"
+  ]
  },
  {
   "id": "barbell_hip_thrust",
-  "title": "Barbell Hip Thrust",
+  "title": "Hip Thrust (Barbell)",
   "type": "weight_reps",
   "primary": "glutes",
   "secondary": [
    "hamstrings"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "hip thrust",
+   "releve de bassin"
+  ]
+ },
+ {
+  "id": "machine_hip_thrust",
+  "title": "Hip Thrust (Machine)",
+  "type": "weight_reps",
+  "primary": "glutes",
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "hip thrust machine"
+  ]
  },
  {
   "id": "glute_bridge",
@@ -919,17 +1611,23 @@
   "secondary": [
    "hamstrings"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "pont fessier"
+  ]
  },
  {
   "id": "cable_glute_kickback",
-  "title": "Cable Glute Kickback",
+  "title": "Glute Kickback (Cable)",
   "type": "weight_reps",
   "primary": "glutes",
   "secondary": [
    "hamstrings"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "kickback fessier poulie"
+  ]
  },
  {
   "id": "kettlebell_swing",
@@ -940,41 +1638,70 @@
    "hamstrings",
    "lower_back"
   ],
-  "equipment": "kettlebell"
+  "equipment": "kettlebell",
+  "aliases": [
+   "swing kettlebell"
+  ]
  },
  {
   "id": "hip_abduction_machine",
-  "title": "Hip Abduction Machine",
+  "title": "Hip Abduction (Machine)",
   "type": "weight_reps",
   "primary": "abductors",
   "secondary": [
    "glutes"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "abducteurs",
+   "machine abducteurs"
+  ]
  },
  {
   "id": "hip_adduction_machine",
-  "title": "Hip Adduction Machine",
+  "title": "Hip Adduction (Machine)",
   "type": "weight_reps",
   "primary": "adductors",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "adducteurs",
+   "machine adducteurs"
+  ]
  },
  {
   "id": "standing_calf_raise",
-  "title": "Standing Calf Raise",
+  "title": "Standing Calf Raise (Machine)",
   "type": "weight_reps",
   "primary": "calves",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "mollets debout",
+   "extension mollets"
+  ]
  },
  {
   "id": "seated_calf_raise",
-  "title": "Seated Calf Raise",
+  "title": "Seated Calf Raise (Machine)",
   "type": "weight_reps",
   "primary": "calves",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "mollets assis"
+  ]
+ },
+ {
+  "id": "leg_press_calf_raise",
+  "title": "Calf Press (Leg Press)",
+  "type": "weight_reps",
+  "primary": "calves",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "mollets presse"
+  ]
  },
  {
   "id": "single_leg_calf_raise",
@@ -982,7 +1709,10 @@
   "type": "bodyweight_reps",
   "primary": "calves",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "mollets une jambe"
+  ]
  },
  {
   "id": "sled_push",
@@ -993,7 +1723,11 @@
    "glutes",
    "calves"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "pousse traineau",
+   "prowler"
+  ]
  },
  {
   "id": "plank",
@@ -1003,7 +1737,11 @@
   "secondary": [
    "shoulders"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "gainage",
+   "planche"
+  ]
  },
  {
   "id": "side_plank",
@@ -1011,17 +1749,23 @@
   "type": "duration",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "gainage lateral"
+  ]
  },
  {
   "id": "weighted_plank",
-  "title": "Weighted Plank",
+  "title": "Plank (Weighted)",
   "type": "weight_duration",
   "primary": "abdominals",
   "secondary": [
    "shoulders"
   ],
-  "equipment": "plate"
+  "equipment": "plate",
+  "aliases": [
+   "gainage leste"
+  ]
  },
  {
   "id": "hollow_body_hold",
@@ -1029,7 +1773,10 @@
   "type": "duration",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "hollow"
+  ]
  },
  {
   "id": "l_sit",
@@ -1039,7 +1786,10 @@
   "secondary": [
    "triceps"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "l sit"
+  ]
  },
  {
   "id": "crunch",
@@ -1047,15 +1797,33 @@
   "type": "bodyweight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "abdos",
+   "crunch au sol"
+  ]
  },
  {
   "id": "cable_crunch",
-  "title": "Cable Crunch",
+  "title": "Cable Crunch (Kneeling)",
   "type": "weight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "crunch poulie"
+  ]
+ },
+ {
+  "id": "machine_crunch",
+  "title": "Crunch (Machine)",
+  "type": "weight_reps",
+  "primary": "abdominals",
+  "secondary": [],
+  "equipment": "machine",
+  "aliases": [
+   "crunch machine"
+  ]
  },
  {
   "id": "hanging_leg_raise",
@@ -1063,7 +1831,22 @@
   "type": "bodyweight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "releve de jambes suspendu"
+  ]
+ },
+ {
+  "id": "captains_chair_knee_raise",
+  "title": "Knee Raise (Captain's Chair)",
+  "type": "bodyweight_reps",
+  "primary": "abdominals",
+  "secondary": [],
+  "equipment": "other",
+  "aliases": [
+   "releve de genoux",
+   "chaise romaine"
+  ]
  },
  {
   "id": "lying_leg_raise",
@@ -1071,15 +1854,10 @@
   "type": "bodyweight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
- },
- {
-  "id": "russian_twist",
-  "title": "Russian Twist",
-  "type": "weight_reps",
-  "primary": "abdominals",
-  "secondary": [],
-  "equipment": "plate"
+  "equipment": "none",
+  "aliases": [
+   "releve de jambes allonge"
+  ]
  },
  {
   "id": "ab_wheel_rollout",
@@ -1089,7 +1867,10 @@
   "secondary": [
    "lats"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "roue abdominale"
+  ]
  },
  {
   "id": "dead_bug",
@@ -1097,15 +1878,21 @@
   "type": "bodyweight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "dead bug"
+  ]
  },
  {
   "id": "pallof_press",
-  "title": "Pallof Press",
+  "title": "Pallof Press (Cable)",
   "type": "weight_reps",
   "primary": "abdominals",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "anti rotation"
+  ]
  },
  {
   "id": "mountain_climber",
@@ -1115,7 +1902,10 @@
   "secondary": [
    "cardio"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "grimpeur"
+  ]
  },
  {
   "id": "running",
@@ -1123,15 +1913,37 @@
   "type": "distance_duration",
   "primary": "cardio",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "course a pied",
+   "footing",
+   "jogging"
+  ]
  },
  {
   "id": "treadmill_run",
-  "title": "Treadmill Run",
+  "title": "Running (Treadmill)",
   "type": "distance_duration",
   "primary": "cardio",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "tapis de course"
+  ]
+ },
+ {
+  "id": "incline_treadmill_walk",
+  "title": "Incline Walk (Treadmill)",
+  "type": "distance_duration",
+  "primary": "cardio",
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "machine",
+  "aliases": [
+   "marche inclinee tapis"
+  ]
  },
  {
   "id": "walking",
@@ -1139,7 +1951,10 @@
   "type": "distance_duration",
   "primary": "cardio",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "marche"
+  ]
  },
  {
   "id": "cycling",
@@ -1149,7 +1964,10 @@
   "secondary": [
    "quadriceps"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "velo"
+  ]
  },
  {
   "id": "stationary_bike",
@@ -1159,18 +1977,25 @@
   "secondary": [
    "quadriceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "velo appartement",
+   "velo stationnaire"
+  ]
  },
  {
   "id": "rowing_machine",
-  "title": "Rowing Machine",
+  "title": "Rowing (Machine)",
   "type": "distance_duration",
   "primary": "cardio",
   "secondary": [
    "upper_back",
    "quadriceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "rameur"
+  ]
  },
  {
   "id": "ski_erg",
@@ -1181,7 +2006,10 @@
    "lats",
    "triceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "ski erg"
+  ]
  },
  {
   "id": "swimming",
@@ -1191,7 +2019,10 @@
   "secondary": [
    "full_body"
   ],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "natation"
+  ]
  },
  {
   "id": "elliptical",
@@ -1199,7 +2030,10 @@
   "type": "duration",
   "primary": "cardio",
   "secondary": [],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "velo elliptique"
+  ]
  },
  {
   "id": "stair_climber",
@@ -1210,7 +2044,11 @@
    "glutes",
    "quadriceps"
   ],
-  "equipment": "machine"
+  "equipment": "machine",
+  "aliases": [
+   "escalier",
+   "stairmaster"
+  ]
  },
  {
   "id": "jump_rope",
@@ -1220,7 +2058,10 @@
   "secondary": [
    "calves"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "corde a sauter"
+  ]
  },
  {
   "id": "battle_ropes",
@@ -1230,7 +2071,10 @@
   "secondary": [
    "shoulders"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "cordes ondulatoires"
+  ]
  },
  {
   "id": "burpee",
@@ -1238,7 +2082,10 @@
   "type": "bodyweight_reps",
   "primary": "full_body",
   "secondary": [],
-  "equipment": "none"
+  "equipment": "none",
+  "aliases": [
+   "burpees"
+  ]
  },
  {
   "id": "box_jump",
@@ -1249,60 +2096,93 @@
    "glutes",
    "calves"
   ],
-  "equipment": "other"
+  "equipment": "other",
+  "aliases": [
+   "saut sur boite"
+  ]
  },
  {
   "id": "power_clean",
-  "title": "Power Clean",
+  "title": "Power Clean (Barbell)",
   "type": "weight_reps",
   "primary": "full_body",
   "secondary": [
    "traps",
    "quadriceps"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "epaule",
+   "power clean"
+  ]
+ },
+ {
+  "id": "hang_clean",
+  "title": "Hang Clean (Barbell)",
+  "type": "weight_reps",
+  "primary": "full_body",
+  "secondary": [
+   "traps",
+   "quadriceps"
+  ],
+  "equipment": "barbell",
+  "aliases": [
+   "epaule suspendu"
+  ]
  },
  {
   "id": "clean_and_press",
-  "title": "Clean and Press",
+  "title": "Clean and Press (Barbell)",
   "type": "weight_reps",
   "primary": "full_body",
   "secondary": [
    "shoulders"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "epaule jete"
+  ]
  },
  {
   "id": "barbell_thruster",
-  "title": "Barbell Thruster",
+  "title": "Thruster (Barbell)",
   "type": "weight_reps",
   "primary": "full_body",
   "secondary": [
    "quadriceps",
    "shoulders"
   ],
-  "equipment": "barbell"
+  "equipment": "barbell",
+  "aliases": [
+   "thruster"
+  ]
  },
  {
   "id": "dumbbell_snatch",
-  "title": "Dumbbell Snatch",
+  "title": "Snatch (Dumbbell)",
   "type": "weight_reps",
   "primary": "full_body",
   "secondary": [
    "shoulders"
   ],
-  "equipment": "dumbbell"
+  "equipment": "dumbbell",
+  "aliases": [
+   "arrache haltere"
+  ]
  },
  {
   "id": "turkish_get_up",
-  "title": "Turkish Get-Up",
+  "title": "Turkish Get-Up (Kettlebell)",
   "type": "weight_reps",
   "primary": "full_body",
   "secondary": [
    "shoulders",
    "abdominals"
   ],
-  "equipment": "kettlebell"
+  "equipment": "kettlebell",
+  "aliases": [
+   "releve turc"
+  ]
  },
  {
   "id": "wall_ball",
@@ -1313,22 +2193,9 @@
    "quadriceps",
    "shoulders"
   ],
-  "equipment": "other"
- },
- {
-  "id": "plate_neck_flexion",
-  "title": "Plate Neck Flexion",
-  "type": "weight_reps",
-  "primary": "neck",
-  "secondary": [],
-  "equipment": "plate"
- },
- {
-  "id": "plate_neck_extension",
-  "title": "Plate Neck Extension",
-  "type": "weight_reps",
-  "primary": "neck",
-  "secondary": [],
-  "equipment": "plate"
+  "equipment": "other",
+  "aliases": [
+   "wall ball"
+  ]
  }
 ]

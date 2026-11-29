@@ -61,7 +61,7 @@ final class DatabaseTests: XCTestCase {
         XCTAssertEqual(card.volumeKg, 500)
         XCTAssertEqual(card.setCount, 1)
         XCTAssertEqual(card.durationSeconds, 3000)
-        XCTAssertEqual(card.exerciseNames, ["Barbell Bench Press"], "the plank had no ticked set and is removed")
+        XCTAssertEqual(card.exerciseNames, ["Bench Press (Barbell)"], "the plank had no ticked set and is removed")
         XCTAssertFalse(card.title.isEmpty, "an empty name gets a default one")
 
         active = try XCTUnwrap(try db.workoutDetail(id: w.id))
