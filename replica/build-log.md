@@ -1,0 +1,24 @@
+# Build log
+
+Milestone 1 (vertical slice), 2026-11-29. Nothing below has been compiled yet:
+there is no Swift toolchain on the Windows PC, so the first GitHub Actions run is
+the first compile. Expect a round of compiler fixes from that run's log.
+
+| screen | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| shell (tabs, live cover, toasts, active-workout bar) | 2026-11-29 | done | — | — |
+| design primitives + DesignGallery | 2026-11-29 | done | not yet seen on a device | — |
+| S02 Workout home | 2026-11-29 | partial | routines and folders (stub card) | — |
+| S04 Exercise picker | 2026-11-29 | done | "Create exercise" (S05) | — |
+| S06 Live workout | 2026-11-29 | partial | supersets, RPE column, plate/warm-up calculators, drag reorder, swipe delete, PR badges | keeping typed text and stored kg in step when lbs rounding is involved |
+| S07 Set type menu | 2026-11-29 | done | — | — |
+| S08 Exercise options | 2026-11-29 | partial | superset, warm-up sets, pin note, per-exercise unit | — |
+| S11 Rest timer | 2026-11-29 | done | custom sounds, Live Activity | surviving a kill: rest end stored in the workout row |
+| S14 Finish / save | 2026-11-29 | done | photos, "update routine?" | — |
+| S16 History | 2026-11-29 | partial | stats header, weekly chart, card menu (copy, save as routine, edit) | — |
+| S17 Workout detail | 2026-11-29 | partial | edit, PR badges, muscle split | — |
+| S22 Settings | 2026-11-29 | partial | theme, RPE, calculators, sounds, export, delete all data | — |
+| S01, S03, S05, S09, S10, S12, S13, S15, S18-S21, S23, S24 | — | not started | stubs route to "Not built yet" where reachable | — |
+
+Screenshots for replica-diff (`replica/clone-screens/`) can't be taken on Windows;
+take them on the phone once the IPA is installed.

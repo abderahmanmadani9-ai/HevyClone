@@ -1,0 +1,88 @@
+import SwiftUI
+
+/// S14: name, time and notes before the workout goes into history.
+struct FinishWorkoutView: View {
+    @Environment(WorkoutSession.self) private var session
+    @Environment(\.dismiss) private var dismiss
+    var onSaved: () -> Void
+
+    @State private var title = ""
+    @State private var notes = ""
+    @State private var start = Date()
+    @State private var minutes = 1
+    @State private var error: String?
+    @State private var loaded = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(AppDatabase.defaultTitle(for: start), text: $title)
+                        .font(TypeScale.label)
+                } header: {
+                    Text("Name")
+                }
+
+                Section("Summary") {
+                    LabeledContent("Volume", value: Format.volume(session.volumeKg, unit: session.settings.weightUnit))
+                    LabeledContent("Sets done", value: "\(session.completedSetCount)")
+                    LabeledContent("Exercises", value: "\(session.bundle?.exercises.count ?? 0)")
+                }
+
+                Section("When") {
+                    DatePicker("Started", selection: $start, in: ...Date())
+                    Stepper(value: $minutes, in: 1...600) {
+                        LabeledContent("Duration", value: Format.workoutLength(minutes * 60))
+                    }
+                }
+
+                Section("Notes") {
+                    TextField("How did it go?", text: $notes, axis: .vertical)
+                        .lineLimit(3...8)
+                }
+
+                Section {
+                    Text("Sets you didn't tick are left out.")
+                        .font(TypeScale.xs)
+                        .foregroundStyle(Palette.textMuted)
+                }
+                .listRowBackground(Color.clear)
+            }
+            .navigationTitle("Save workout")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Back") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }.bold()
+                }
+            }
+            .alert("Can't save yet", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(error ?? "")
+            }
+            .onAppear(perform: load)
+        }
+    }
+
+    private func load() {
+        guard !loaded, let w = session.bundle?.workout else { return }
+        loaded = true
+        title = w.title
+        start = w.startTime
+        minutes = max(1, Int((Double(w.elapsedSeconds()) / 60).rounded()))
+    }
+
+    private func save() {
+        let end = start.addingTimeInterval(TimeInterval(minutes * 60))
+        if session.finish(title: title, notes: notes, start: start, end: end) {
+            dismiss()
+            onSaved()
+        } else {
+            error = session.errorMessage
+            session.errorMessage = nil
+        }
+    }
+}

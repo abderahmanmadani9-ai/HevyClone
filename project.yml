@@ -1,0 +1,58 @@
+# XcodeGen spec. The .xcodeproj is generated on the GitHub Actions Mac runner
+# (`xcodegen generate`), so it is never edited or committed.
+name: Liftlog
+options:
+  bundleIdPrefix: app.liftlog
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: "7.0.0"
+targets:
+  Liftlog:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: replica/schema.sql
+        buildPhase: resources
+    dependencies:
+      - package: GRDB
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Liftlog
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.liftlog.personal
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_PREVIEWS: YES
+    scheme:
+      testTargets:
+        - LiftlogTests
+      gatherCoverageData: false
+  LiftlogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Liftlog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.liftlog.personal.tests

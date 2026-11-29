@@ -1,0 +1,74 @@
+feature,area,priority,original,clone,notes
+Pick weight distance and measurement units on first launch,onboarding,must,yes,partial,"S01; storage always kg / m / s; clone: in Settings, no onboarding screen yet; measurement unit later"
+Seeded exercise library (names muscles equipment type),library,must,yes,yes,"S04; own list of generic exercise names; no Hevy media; clone: 137 exercises, own list"
+Search the exercise library,library,must,yes,yes,S04; clone: words in any order
+Filter exercises by equipment and muscle,library,must,yes,yes,S04; clone: secondary muscles match too
+Add several exercises at once,library,must,yes,yes,S04 multi-select + Add N
+Create a custom exercise (name equipment muscles type),library,must,yes,no,S05; all 8 exercise types
+Create a routine with exercises and sets,routines,must,yes,no,S03 F02
+Edit duplicate and delete a routine,routines,must,yes,no,S02 card menu
+Per-exercise rest time in a routine,routines,must,yes,no,S03
+Start an empty workout,workout,must,yes,yes,F01
+Start a workout from a routine with sets prefilled,workout,must,yes,no,F03
+Live stopwatch with volume and set count in the header,workout,must,yes,yes,S06
+Log weight and reps per set and tick it complete,workout,must,yes,yes,S06 set row; clone: empty row takes last time's values on tick
+Inputs adapt to exercise type (reps only / duration / distance / assisted / weight+duration),workout,must,yes,yes,8 types from API enum; clone: all 8 types
+Add and swipe-delete sets,workout,must,yes,partial,S06; clone: delete from the set-type menu; no swipe gesture yet
+Set types warm-up normal failure drop,workout,must,yes,yes,S07
+PREVIOUS column with last session values,workout,must,yes,partial,S06; setting any workout vs same routine; clone: last session from any workout; same-routine option comes with routines
+Rest timer auto-starts on set complete with -15/+15/skip,workout,must,yes,yes,S11 F05
+Rest timer alert when the app is in background or locked,workout,must,yes,yes,local notification scheduled at tick; clone: local notification; no custom sound
+In-progress workout survives the app being killed,workout,must,yes,yes,clone-only requirement; persist every edit; clone: incl. running rest timer; covered by a unit test
+Add replace remove and reorder exercises mid-workout,workout,must,yes,partial,"S08 S09; clone: reorder is move up/down, no drag"
+Exercise notes in a workout,workout,must,yes,yes,S06
+Finish and save with title duration start time description,workout,must,yes,yes,S14; block if no completed set; clone: duration set in minutes
+Discard a workout in progress,workout,must,yes,yes,S06 confirm
+Workout history list newest first,history,must,yes,yes,S16
+Workout detail view,history,must,yes,yes,S17; clone: read-only
+Edit and delete a past workout (records recalculated),history,must,yes,partial,F09; clone: delete only; edit and records come with the PR engine
+Personal records per exercise (1RM heaviest best set volume most reps longest duration),progress,must,yes,no,S19; Epley 1RM; no PR on first log
+Per-exercise progress chart with metric and range picker,progress,must,yes,no,S19 Summary
+Per-exercise history tab,progress,must,yes,no,S19 History
+Supersets of two or more exercises,workout,should,yes,no,S10 F04
+Smart superset scrolling on tick,workout,should,yes,no,setting
+Rep ranges in routines (e.g. 8-12),routines,should,yes,no,S03
+Routine folders with reorder,routines,should,yes,no,S02 S24
+Ask to update the routine when the session changed it,workout,should,yes,no,S14 prompt
+RPE per set (setting),workout,should,yes,no,6-10 in halves; hidden for duration exercises
+Plate calculator for barbell exercises,workout,should,yes,no,S12 F07
+Warm-up set calculator with editable formula and rounding,workout,should,yes,no,S13 F06; Hevy's formula unpublished so pick own default
+Live PR notification on set complete,workout,should,yes,no,toast + haptic
+Edit workout duration and start time while running,workout,should,yes,partial,"S23; clone: editable on the save screen, not mid-workout"
+Pinned exercise notes,workout,should,yes,no,show wherever the exercise is added
+Default rest timer setting (applies to untouched exercises only),settings,should,yes,yes,S22
+Workout settings (sounds keep awake inline timer warm-ups in stats),settings,should,yes,partial,S22; clone: keep awake and warm-ups in stats only
+Post-save summary with ordinal streak and PRs,history,should,yes,no,S15
+Save a past workout as a routine,history,should,yes,no,F10
+Copy a past workout into a new session,history,should,yes,no,F10
+Calendar of training days with week streak,history,should,yes,no,S18
+Log a past workout on a chosen day,history,should,yes,no,F11
+Set records by rep count,progress,should,yes,no,S19 Records
+Statistics: set count per muscle group over a range,progress,should,yes,no,S20
+Statistics: muscle distribution and main exercises,progress,should,yes,no,S20
+Export workouts to CSV via share sheet,settings,should,yes,no,F14
+Body map highlighting trained muscles,progress,could,yes,no,S15 S20; own artwork
+Body measurements log and weight chart,measurements,could,yes,no,S21 F15
+Progress photos,measurements,could,yes,no,S21; one per date
+Workout photos (up to 3),history,could,yes,no,S14 local only
+Theme light dark system,settings,could,yes,no,S22
+Live Activity / Dynamic Island rest timer,workout,could,yes,no,needs widget extension; check signing route
+Home screen widget,widgets,could,yes,no,needs App Groups; check signing route
+Monthly report,progress,could,yes,no,derived from history
+Apple Health write of workouts,integrations,could,yes,no,HealthKit entitlement; check signing route
+Hevy 3D exercise illustrations videos and How-to text,library,skip,yes,skip,Hevy's own content; write own short cues or none
+Explore library of pre-made programs,routines,skip,yes,skip,Hevy's content; you can type your own programs as routines
+Social feed follows likes comments,social,skip,yes,skip,out of slice and the user network cannot be cloned
+Share cards to Instagram etc,social,skip,yes,skip,out of slice
+Strength Level vs other trainees,progress,skip,yes,skip,needs Hevy's population data
+Hevy Trainer AI programming,coaching,skip,yes,skip,out of slice
+Coach features,coaching,skip,yes,skip,out of slice
+Pro subscription and paywall,payments,skip,yes,skip,personal use; nothing gated
+Account sign-up and cloud sync,accounts,skip,yes,skip,local-first for personal use; revisit if you want iCloud backup
+Apple Watch / Wear OS app,devices,skip,yes,skip,out of slice for v1
+Strava sync,integrations,skip,yes,skip,out of slice
+Hevy name logo icons colours and copy,brand,skip,yes,skip,trademark and copyright; replica-brand makes your own

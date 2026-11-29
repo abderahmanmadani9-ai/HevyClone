@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liftlog design gallery (preview of the SwiftUI tokens)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: var(--type-base); background: #8a8f98; padding: 24px; }
+  h1 { font: var(--type-xl); color: #fff; margin: 0 0 4px; }
+  .note { color: #f2f3f5; font: var(--type-sm); margin: 0 0 20px; max-width: 900px; }
+  .phones { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .phone { width: 390px; min-height: 844px; border-radius: 44px; overflow: hidden; background: var(--bg);
+           color: var(--text); border: 10px solid #111; position: relative; }
+  .status { height: 44px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 8px; }
+  .nav .title { font: var(--type-label); }
+  .stats { display: flex; gap: 24px; padding: 4px 16px 12px; }
+  .stat b { display: block; font: 700 20px/25px ui-rounded, var(--font); font-variant-numeric: tabular-nums; }
+  .stat span { font: var(--type-xs); color: var(--text-muted); }
+  .btn { border: 0; border-radius: var(--radius-md); font: var(--type-label); height: 44px; padding: 0 16px; cursor: pointer; }
+  .btn.sm { height: 32px; font-size: 15px; padding: 0 12px; }
+  .btn.lg { height: 52px; border-radius: var(--radius-lg); width: 100%; }
+  .primary { background: var(--accent); color: var(--on-accent); }
+  .secondary { background: var(--surface-2); color: var(--text); }
+  .tinted { background: var(--accent-subtle); color: var(--accent-text); width: 100%; }
+  .ghost { background: none; color: var(--accent); }
+  .destructive { background: var(--danger); color: var(--on-danger); }
+  .btn:disabled { opacity: .4; }
+  .content { padding: 0 16px 120px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--surface); border-radius: var(--radius-lg); padding: 12px; position: relative; }
+  .card.ss::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px;
+           border-radius: 0 4px 4px 0; background: var(--superset-1); }
+  .ex-head { display: flex; justify-content: space-between; align-items: center; }
+  .ex-title { font: var(--type-label); color: var(--accent-text); }
+  .muted { color: var(--text-muted); font: var(--type-sm); }
+  .rest { color: var(--accent); font: var(--type-sm); margin: 6px 0 8px; }
+  .pinned { color: var(--record); font: var(--type-sm); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font: var(--type-xs); color: var(--text-muted); text-align: center; padding: 4px 0; }
+  td { text-align: center; height: 44px; padding: 0 2px; }
+  tr.done td { background: var(--success-subtle); }
+  tr.done td:first-child { border-radius: 10px 0 0 10px; } tr.done td:last-child { border-radius: 0 10px 10px 0; }
+  .chip { font: var(--type-label); }
+  .chip.w { color: var(--warning); } .chip.f { color: var(--danger); } .chip.d { color: var(--info); }
+  .prev { color: var(--text-muted); font: var(--type-sm); }
+  .in { display: inline-block; width: 64px; height: 32px; line-height: 32px; border-radius: var(--radius-md);
+        background: var(--surface-2); font: 500 17px/32px var(--font); font-variant-numeric: tabular-nums; }
+  .in.focus { outline: 2px solid var(--accent); }
+  .in.ph { color: var(--text-muted); }
+  .check { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center;
+           border: 2px solid var(--border-input); font-weight: 700; }
+  .check.on { background: var(--success); border-color: var(--success); color: var(--surface); }
+  .trophy { font-size: 12px; color: var(--record); }
+  .badge { display: inline-block; background: var(--record-subtle); color: var(--record); font: var(--type-xs);
+           border-radius: 999px; padding: 2px 8px; }
+  .rest-overlay { position: absolute; left: 12px; right: 12px; bottom: 96px; background: var(--surface);
+           border-radius: var(--radius-xl); box-shadow: var(--shadow-pop); padding: 16px; }
+  .rest-overlay .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rest-overlay b { font: 700 20px/25px var(--font); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 62%; background: var(--accent); }
+  .tabbar { position: absolute; bottom: 0; left: 0; right: 0; height: 84px; background: var(--surface);
+            border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding-top: 10px;
+            font: var(--type-xs); color: var(--text-muted); }
+  .tabbar .on { color: var(--accent); }
+  .toast { background: var(--surface); box-shadow: var(--shadow-pop); border-radius: var(--radius-lg);
+           padding: 10px 14px; font: var(--type-sm); display: flex; gap: 8px; align-items: center; margin: 0 16px 8px; }
+  .sheet { background: var(--surface); border-radius: var(--radius-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fchip { height: 32px; border-radius: 999px; padding: 0 12px; font: 600 15px/32px var(--font);
+           background: var(--surface-2); color: var(--text); }
+  .fchip.sel { background: var(--accent-subtle); color: var(--accent-text); }
+  .field { height: 44px; border-radius: var(--radius-md); background: var(--surface-2); padding: 0 12px;
+           display: flex; align-items: center; border: 1px solid var(--border-input); color: var(--text-muted); }
+  .field.err { border: 2px solid var(--danger); color: var(--text); }
+  .err-msg { color: var(--danger); font: var(--type-xs); margin-top: -6px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sw { border-radius: 8px; height: 40px; font: 500 10px/1.2 var(--font); padding: 4px; display: flex; align-items: flex-end;
+        border: 1px solid var(--border); }
+  .sectionlabel { font: var(--type-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 -4px; }
+</style>
+</head>
+<body>
+<h1>Liftlog design gallery</h1>
+<p class="note">A preview of tokens.json in HTML, so the palette and density can be judged on Windows. The real
+components are SwiftUI (see components.md). The teal accent is a placeholder until /replica-brand. Left: light. Right: dark.</p>
+
+<div class="phones" id="phones"></div>
+
+<template id="phone">
+  <div class="phone">
+    <div class="status"></div>
+    <div class="toast"><span class="trophy">🏆</span><span><b>New record</b> · Bench Press 1RM 105 kg</span></div>
+    <div class="nav"><span class="muted">⌄</span><span class="title">Push Day</span><button class="btn sm primary">Finish</button></div>
+    <div class="stats">
+      <div class="stat"><b>42:10</b><span>Duration</span></div>
+      <div class="stat"><b>4 820 kg</b><span>Volume</span></div>
+      <div class="stat"><b>11</b><span>Sets</span></div>
+    </div>
+    <div class="content">
+      <div class="card ss">
+        <div class="ex-head"><span class="ex-title">Bench Press (Barbell)</span><span class="muted">•••</span></div>
+        <div class="muted" style="font-size:12px;color:var(--superset-1)">Superset</div>
+        <div class="pinned">📌 Feet planted, shoulder blades back</div>
+        <div class="rest">⏱ Rest 2:00</div>
+        <table>
+          <tr><th>SET</th><th>PREVIOUS</th><th>KG</th><th>REPS</th><th>✓</th></tr>
+          <tr class="done"><td class="chip w">W</td><td class="prev">40 × 10</td><td><span class="in">40</span></td><td><span class="in">10</span></td><td><span class="check on">✓</span></td></tr>
+          <tr class="done"><td class="chip">1</td><td class="prev">100 × 5</td><td><span class="in">105</span></td><td><span class="in">5</span></td><td><span class="check on">✓</span> <span class="trophy">🏆</span></td></tr>
+          <tr><td class="chip">2</td><td class="prev">100 × 5</td><td><span class="in focus">105</span></td><td><span class="in ph">5</span></td><td><span class="check"></span></td></tr>
+          <tr><td class="chip f">F</td><td class="prev">80 × 9</td><td><span class="in ph">80</span></td><td><span class="in ph">9</span></td><td><span class="check"></span></td></tr>
+          <tr><td class="chip d">D</td><td class="prev">—</td><td><span class="in ph">60</span></td><td><span class="in ph">—</span></td><td><span class="check"></span></td></tr>
+        </table>
+        <div style="margin-top:8px"><button class="btn tinted">+ Add Set</button></div>
+      </div>
+
+      <div class="sectionlabel">Buttons</div>
+      <div class="sheet">
+        <button class="btn lg primary">Start Workout</button>
+        <div class="chips">
+          <button class="btn secondary">Secondary</button>
+          <button class="btn ghost">Ghost</button>
+          <button class="btn destructive">Discard</button>
+          <button class="btn primary" disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div class="sectionlabel">Filters, badges, fields</div>
+      <div class="sheet">
+        <div class="chips"><span class="fchip sel">Barbell ×</span><span class="fchip">Any muscle</span><span class="badge">🏆 1RM</span><span class="badge">🏆 Volume</span></div>
+        <div class="field">Search exercises</div>
+        <div class="field err">Bench Press</div>
+        <div class="err-msg">You already have a custom exercise with this name.</div>
+      </div>
+
+      <div class="sectionlabel">Colour roles</div>
+      <div class="swatches" data-swatches></div>
+    </div>
+
+    <div class="rest-overlay">
+      <div class="row"><span class="muted">Rest</span><b>1:14</b>
+        <span><button class="btn sm secondary">−15</button> <button class="btn sm secondary">+15</button> <button class="btn sm ghost">Skip</button></span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="tabbar"><span class="on">● Workout</span><span>History</span><span>Profile</span></div>
+  </div>
+</template>
+
+<script>
+  const roles = ["bg","surface","surface-2","border","border-input","text","text-muted","accent","accent-subtle",
+                 "success","success-subtle","danger","warning","info","record","record-subtle",
+                 "superset-1","superset-2","superset-3","superset-4"];
+  const host = document.getElementById("phones");
+  for (const theme of ["light","dark"]) {
+    const node = document.getElementById("phone").content.cloneNode(true);
+    const phone = node.querySelector(".phone");
+    if (theme === "dark") phone.setAttribute("data-theme","dark");
+    const sw = node.querySelector("[data-swatches]");
+    for (const r of roles) {
+      const d = document.createElement("div");
+      d.className = "sw"; d.style.background = `var(--${r})`;
+      d.style.color = ["accent","danger","info","success","text","superset-1","superset-2","superset-3","superset-4","record","warning","border-input","text-muted"].includes(r) ? "var(--surface)" : "var(--text)";
+      d.textContent = r; sw.appendChild(d);
+    }
+    host.appendChild(node);
+  }
+</script>
+</body>
+</html>

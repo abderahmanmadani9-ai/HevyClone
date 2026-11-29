@@ -1,0 +1,142 @@
+import SwiftUI
+
+/// One exercise in the live workout (S06 exercise card, S08 options menu, S11 rest picker).
+struct ExerciseCardView: View {
+    @Environment(WorkoutSession.self) private var session
+    let exercise: WorkoutExerciseBundle
+    let index: Int
+    let count: Int
+    let onReplace: () -> Void
+
+    @State private var notes = ""
+
+    private static let restChoices: [Int] = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            header
+            if let pinned = exercise.template.pinnedNote, !pinned.isEmpty {
+                Label(pinned, systemImage: "pin.fill")
+                    .font(TypeScale.sm)
+                    .foregroundStyle(Palette.record)
+            }
+            TextField("Add a note", text: $notes, axis: .vertical)
+                .font(TypeScale.sm)
+                .foregroundStyle(Palette.text)
+                .lineLimit(1...4)
+            restMenu
+            columnHeader
+            ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { _, set in
+                SetRowView(
+                    set: set,
+                    number: workingNumber(of: set),
+                    exerciseType: exercise.template.type,
+                    previous: session.previousMatch(for: set, in: exercise),
+                    suggestion: session.suggestion(for: set, in: exercise),
+                    weightUnit: session.settings.weightUnit,
+                    distanceUnit: session.settings.distanceUnit,
+                    onChange: { session.updateSet($0) },
+                    onToggle: { session.toggleSet(set.id) },
+                    onType: { session.setType($0, for: set.id) },
+                    onDelete: { session.deleteSet(set.id) })
+            }
+            Button {
+                session.addSet(to: exercise.id)
+            } label: {
+                Label("Add set", systemImage: "plus")
+            }
+            .buttonStyle(.app(.tinted, size: .md, fullWidth: true))
+        }
+        .card()
+        .onAppear { notes = exercise.item.notes ?? "" }
+        .onChange(of: notes) { _, text in session.setNotes(text, for: exercise.id) }
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(exercise.template.title)
+                .font(TypeScale.label)
+                .foregroundStyle(Palette.accentText)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Menu {
+                Button("Replace exercise", systemImage: "arrow.left.arrow.right", action: onReplace)
+                Button("Move up", systemImage: "arrow.up") { session.moveExercise(exercise.id, by: -1) }
+                    .disabled(index == 0)
+                Button("Move down", systemImage: "arrow.down") { session.moveExercise(exercise.id, by: 1) }
+                    .disabled(index >= count - 1)
+                Divider()
+                Button(role: .destructive) {
+                    session.removeExercise(exercise.id)
+                } label: {
+                    Label("Remove exercise", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(TypeScale.label)
+                    .foregroundStyle(Palette.textMuted)
+                    .frame(width: Layout.tapTargetMin, height: Layout.tapTargetMin)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Options for \(exercise.template.title)")
+        }
+    }
+
+    private var restMenu: some View {
+        Menu {
+            ForEach(Self.restChoices, id: \.self) { seconds in
+                Button(seconds == 0 ? "Off" : Format.duration(seconds)) {
+                    session.setRest(seconds, for: exercise.id)
+                }
+            }
+        } label: {
+            Label(Format.restLabel(exercise.item.restSeconds), systemImage: "timer")
+                .font(TypeScale.sm)
+                .foregroundStyle(Palette.accent)
+        }
+        .accessibilityHint("Choose the rest time after each set")
+    }
+
+    private var columnHeader: some View {
+        HStack(spacing: Space.xxs) {
+            headerText("SET").frame(width: Layout.setColSet)
+            headerText("PREVIOUS").frame(maxWidth: .infinity)
+            ForEach(exercise.template.type.fields, id: \.self) { field in
+                headerText(title(for: field))
+                    .frame(width: field == .reps ? Layout.setColReps : Layout.setColWeight)
+            }
+            Image(systemName: "checkmark")
+                .font(TypeScale.xs)
+                .foregroundStyle(Palette.textMuted)
+                .frame(width: Layout.setColCheck)
+                .accessibilityHidden(true)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func headerText(_ text: String) -> some View {
+        Text(text).font(TypeScale.xs).foregroundStyle(Palette.textMuted).lineLimit(1)
+    }
+
+    private func title(for field: SetField) -> String {
+        switch field {
+        case .weight:
+            let unit = session.settings.weightUnit.label.uppercased()
+            return exercise.template.type.isAssisted ? "−\(unit)" : unit
+        case .reps: return "REPS"
+        case .distance:
+            return exercise.template.type.usesLongDistance ? session.settings.distanceUnit.label.uppercased() : "M"
+        case .duration: return "TIME"
+        }
+    }
+
+    /// Working sets are numbered 1, 2, 3... Warm-ups don't take a number.
+    private func workingNumber(of set: WorkoutSet) -> Int {
+        var n = 0
+        for s in exercise.sets {
+            if s.type != .warmup { n += 1 }
+            if s.id == set.id { break }
+        }
+        return max(n, 1)
+    }
+}
