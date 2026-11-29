@@ -45,3 +45,19 @@ original anvil icon (`replica/tools/make_icon.py`).
 | S06 live records | 2026-11-30 | done | — | — |
 | S14 update routine | 2026-11-30 | done | — | — |
 | S17 detail: edit, repeat, save as routine, badges | 2026-11-30 | done | photos | edit needed a snapshot to make Cancel possible, since every change is saved at once |
+
+Milestone 2 CI: passed first time (27 tests), Forge IPA built.
+
+## Milestone 3: should-haves, 2026-11-30
+
+| screen | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| S10 Supersets (live + routines) | 2026-11-30 | done | drag reorder | rest only after the round, smart scroll to the next member |
+| S06 RPE column, inline timer | 2026-11-30 | done | — | — |
+| S12 Plate calculator | 2026-11-30 | done | collars, short/EZ bars | kg/lb plate sets stored in kg without drift |
+| S13 Warm-up calculator | 2026-11-30 | done | — | — |
+| S23 Start time | 2026-11-30 | done | pause | — |
+| S15 Summary | 2026-11-30 | done | share card | — |
+| S18 Calendar + F11 past workouts | 2026-11-30 | done | year view | Cancel must delete a new past workout; empty ones cleaned at launch |
+| S20 Statistics | 2026-11-30 | done | body map (could) | — |
+| S22 Settings (full) + F14 CSV export | 2026-11-30 | done | sound volume levels | — |

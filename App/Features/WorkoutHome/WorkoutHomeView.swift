@@ -147,6 +147,8 @@ struct WorkoutHomeView: View {
                     Spacer()
                     Menu {
                         Button("Rename", systemImage: "pencil") { folderName = folder.title; folderPrompt = FolderPrompt(folder: folder) }
+                        Button("Move up", systemImage: "arrow.up") { perform { try session.db.moveFolder(id: folder.id, by: -1) } }
+                        Button("Move down", systemImage: "arrow.down") { perform { try session.db.moveFolder(id: folder.id, by: 1) } }
                         Button("Delete folder", systemImage: "trash", role: .destructive) {
                             perform { try session.db.deleteFolder(id: folder.id) }
                         }
@@ -182,6 +184,8 @@ struct WorkoutHomeView: View {
                 Spacer()
                 Menu {
                     Button("Edit routine", systemImage: "pencil") { edit(card.routine.id) }
+                    Button("Move up", systemImage: "arrow.up") { perform { try session.db.moveRoutine(id: card.routine.id, by: -1) } }
+                    Button("Move down", systemImage: "arrow.down") { perform { try session.db.moveRoutine(id: card.routine.id, by: 1) } }
                     Button("Duplicate", systemImage: "plus.square.on.square") {
                         perform { try session.db.duplicateRoutine(id: card.routine.id) }
                     }

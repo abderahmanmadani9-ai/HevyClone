@@ -16,6 +16,8 @@ struct LiveWorkoutView: View {
     @State private var confirmDiscard = false
     @State private var confirmCancel = false
     @State private var detail: TemplateRoute?
+    @State private var editingStart = false
+    @State private var startDraft = Date()
 
     struct ReplaceTarget: Identifiable { let id: String }
 
@@ -96,6 +98,27 @@ struct LiveWorkoutView: View {
             }
             .environment(session)
         }
+        .sheet(isPresented: $editingStart) {
+            NavigationStack {
+                Form {
+                    DatePicker("Started at", selection: $startDraft, in: ...Date())
+                    Text("Forgot to start on time? Move the start back and the duration follows.")
+                        .font(TypeScale.xs).foregroundStyle(Palette.textMuted)
+                }
+                .navigationTitle("Start time")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingStart = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") {
+                            session.setStartTime(startDraft)
+                            editingStart = false
+                        }.bold()
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
         .sheet(isPresented: $showFinish) {
             FinishWorkoutView(onSaved: onFinished)
                 .environment(session)
@@ -135,6 +158,7 @@ struct LiveWorkoutView: View {
     }
 
     private func content(_ bundle: WorkoutBundle) -> some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: Layout.cardGap) {
                 header(bundle)
@@ -148,6 +172,7 @@ struct LiveWorkoutView: View {
                         ExerciseCardView(exercise: exercise, index: index, count: bundle.exercises.count,
                                          onReplace: { replacing = ReplaceTarget(id: exercise.id) },
                                          onShowDetail: { detail = TemplateRoute(id: exercise.template.id) })
+                            .id(exercise.id)
                     }
                     Button {
                         showPicker = true
@@ -171,13 +196,27 @@ struct LiveWorkoutView: View {
             .padding(.bottom, Space.xxl)
         }
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: session.scrollTarget) { _, target in
+            guard let target else { return }
+            withAnimation(.snappy) { proxy.scrollTo(target, anchor: .top) }
+            session.scrollTarget = nil
+        }
+        }
     }
 
     private func header(_ bundle: WorkoutBundle) -> some View {
         HStack(alignment: .top, spacing: Space.xl) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                StatTile(value: Format.duration(bundle.workout.elapsedSeconds(now: context.date)), label: "Duration")
+            Button {
+                startDraft = bundle.workout.startTime
+                editingStart = true
+            } label: {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    StatTile(value: Format.duration(bundle.workout.elapsedSeconds(now: context.date)), label: "Duration")
+                }
             }
+            .buttonStyle(.plain)
+            .disabled(session.isEditing)
+            .accessibilityHint("Change when the workout started")
             StatTile(value: Format.volume(session.volumeKg, unit: session.settings.weightUnit), label: "Volume")
             StatTile(value: "\(session.completedSetCount)", label: "Sets")
             Spacer(minLength: 0)

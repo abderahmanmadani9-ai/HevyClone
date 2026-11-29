@@ -1,8 +1,13 @@
 import SwiftUI
+import UIKit
 
-/// S22 (first part): units and the workout settings the slice uses.
+/// S22: units, appearance, workout behaviour and data export.
 struct SettingsView: View {
     @Environment(WorkoutSession.self) private var session
+    @State private var exportURL: ExportFile?
+    @State private var exportError: String?
+
+    struct ExportFile: Identifiable { let id = UUID(); let url: URL }
 
     private static let restChoices: [Int] = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300]
 
@@ -17,6 +22,20 @@ struct SettingsView: View {
                     Text("Kilometres").tag(DistanceUnit.km)
                     Text("Miles").tag(DistanceUnit.mi)
                 }
+                Picker("Week starts on", selection: binding(\.firstDayOfWeek)) {
+                    Text("Monday").tag(2)
+                    Text("Sunday").tag(1)
+                    Text("Saturday").tag(7)
+                }
+            }
+            .listRowBackground(Palette.surface)
+
+            Section("Appearance") {
+                Picker("Theme", selection: binding(\.theme)) {
+                    Text("Same as iPhone").tag(ThemeSetting.system)
+                    Text("Light").tag(ThemeSetting.light)
+                    Text("Dark").tag(ThemeSetting.dark)
+                }
             }
             .listRowBackground(Palette.surface)
 
@@ -26,12 +45,50 @@ struct SettingsView: View {
                         Text(s == 0 ? "Off" : Format.duration(s)).tag(s)
                     }
                 }
-                Toggle("Count warm-up sets in stats", isOn: binding(\.includeWarmupsInStats))
-                Toggle("Keep the screen on during a workout", isOn: binding(\.keepAwake))
+                Toggle("Sound when rest ends", isOn: Binding(
+                    get: { session.settings.soundVolume != .off },
+                    set: { on in update { $0.soundVolume = on ? .normal : .off } }))
+                Picker("Previous values", selection: binding(\.previousValuesSource)) {
+                    Text("Last time, any workout").tag(PreviousValuesSource.any)
+                    Text("Last time in this routine").tag(PreviousValuesSource.sameRoutine)
+                }
             } header: {
-                Text("Workout")
+                Text("Rest and previous values")
             } footer: {
-                Text("The default rest timer applies to exercises whose rest you haven't set by hand.")
+                Text("The default rest applies to exercises whose rest you haven't set by hand. The sound plays when the app is open; a notification alerts you when it's in the background.")
+            }
+            .listRowBackground(Palette.surface)
+
+            Section {
+                Toggle("RPE column", isOn: binding(\.rpeEnabled))
+                Toggle("Warm-up calculator", isOn: binding(\.warmupCalculatorEnabled))
+                Toggle("Plate calculator", isOn: binding(\.plateCalculatorEnabled))
+                Toggle("Jump to the next exercise in a superset", isOn: binding(\.smartSupersetScroll))
+                Toggle("Timer button on timed sets", isOn: binding(\.inlineTimer))
+                Toggle("Celebrate new records live", isOn: binding(\.livePrEnabled))
+                Toggle("Keep the screen on during a workout", isOn: binding(\.keepAwake))
+                Toggle("Count warm-up sets in stats", isOn: binding(\.includeWarmupsInStats))
+            } header: {
+                Text("During a workout")
+            } footer: {
+                Text("RPE is how hard a set felt, from 6 to 10 (10 = nothing left). The calculators live in each exercise's ⋯ menu.")
+            }
+            .listRowBackground(Palette.surface)
+
+            Section {
+                Button {
+                    do {
+                        exportURL = ExportFile(url: try session.db.exportCSV(settings: session.settings))
+                    } catch {
+                        exportError = error.localizedDescription
+                    }
+                } label: {
+                    Label("Export workouts (CSV)", systemImage: "square.and.arrow.up")
+                }
+            } header: {
+                Text("Your data")
+            } footer: {
+                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then.")
             }
             .listRowBackground(Palette.surface)
         }
@@ -40,25 +97,42 @@ struct SettingsView: View {
         .tint(Palette.accent)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $exportURL) { file in
+            ActivityView(items: [file.url])
+        }
+        .alert("Export failed", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(exportError ?? "")
+        }
+    }
+
+    private func update(_ change: (inout AppSettings) -> Void) {
+        var s = session.settings
+        change(&s)
+        session.updateSettings(s)
     }
 
     private func binding<T>(_ keyPath: WritableKeyPath<AppSettings, T>) -> Binding<T> {
         Binding(
             get: { session.settings[keyPath: keyPath] },
-            set: { value in
-                var s = session.settings
-                s[keyPath: keyPath] = value
-                session.updateSettings(s)
-            })
+            set: { value in update { $0[keyPath: keyPath] = value } })
     }
 
     private var restBinding: Binding<Int> {
         Binding(
             get: { session.settings.defaultRestSeconds ?? 0 },
-            set: { value in
-                var s = session.settings
-                s.defaultRestSeconds = value == 0 ? nil : value
-                session.updateSettings(s)
-            })
+            set: { value in update { $0.defaultRestSeconds = value == 0 ? nil : value } })
     }
+}
+
+/// The iOS share sheet.
+struct ActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

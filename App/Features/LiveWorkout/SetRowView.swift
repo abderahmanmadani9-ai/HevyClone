@@ -18,7 +18,12 @@ struct SetRowView: View {
     let onDelete: () -> Void
     /// Records this set broke (live workout), shown as a trophy on the tick.
     var records: [RecordKind] = []
+    /// Shows the RPE column (setting on, and the exercise has reps).
+    var showsRPE: Bool = false
+    /// Shows a start/stop button next to the time field.
+    var inlineTimer: Bool = false
 
+    @State private var timerStart: Date?
     @State private var weightText = ""
     @State private var repsText = ""
     @State private var distanceText = ""
@@ -30,6 +35,12 @@ struct SetRowView: View {
             previousButton
             ForEach(exerciseType.fields, id: \.self) { field in
                 input(for: field)
+            }
+            if inlineTimer && exerciseType.fields.contains(.duration) && !set.completed {
+                timerButton
+            }
+            if showsRPE {
+                rpeMenu
             }
             Button(action: onToggle) {
                 SetCheckbox(isOn: set.completed)
@@ -69,6 +80,69 @@ struct SetRowView: View {
     }
 
     // MARK: Parts
+
+    private static let rpeValues: [Double] = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+
+    private var rpeMenu: some View {
+        Menu {
+            Button("No RPE") { write { $0.rpe = nil } }
+            ForEach(Self.rpeValues, id: \.self) { v in
+                Button(rpeLabel(v)) { write { $0.rpe = v } }
+            }
+        } label: {
+            Text(set.rpe.map { Format.number($0, maxDecimals: 1) } ?? "–")
+                .font(TypeScale.numeric)
+                .foregroundStyle(set.rpe == nil ? Palette.textMuted : Palette.text)
+                .frame(width: Layout.setColRpe, height: Layout.fieldHeight)
+                .background(set.completed ? Color.clear : Palette.surface2,
+                            in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+        }
+        .accessibilityLabel("RPE, effort from 6 to 10")
+        .accessibilityValue(set.rpe.map { Format.number($0, maxDecimals: 1) } ?? "none")
+    }
+
+    private func rpeLabel(_ v: Double) -> String {
+        switch v {
+        case 10: return "10 · max effort"
+        case 9.5: return "9.5 · maybe 1 more"
+        case 9: return "9 · 1 rep left"
+        case 8.5: return "8.5 · 1 or 2 left"
+        case 8: return "8 · 2 reps left"
+        case 7: return "7 · 3 reps left"
+        default: return Format.number(v, maxDecimals: 1)
+        }
+    }
+
+    /// Counts up while you hold a position, then writes the time into the field.
+    private var timerButton: some View {
+        Button {
+            if let start = timerStart {
+                let elapsed = max(1, Int(Date().timeIntervalSince(start).rounded()))
+                durationText = Format.duration(elapsed)
+                timerStart = nil
+            } else {
+                timerStart = Date()
+            }
+        } label: {
+            Group {
+                if let start = timerStart {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(Format.duration(Int(context.date.timeIntervalSince(start))))
+                            .font(TypeScale.xs.monospacedDigit())
+                            .foregroundStyle(Palette.onAccent)
+                    }
+                    .frame(width: Layout.setColRpe, height: Layout.fieldHeight)
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                } else {
+                    Image(systemName: "play.fill")
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: Layout.setColRpe, height: Layout.fieldHeight)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(timerStart == nil ? "Start timer" : "Stop timer and keep the time")
+    }
 
     private var typeMenu: some View {
         Menu {

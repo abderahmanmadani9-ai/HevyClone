@@ -4,25 +4,110 @@ import GRDB
 // Record types mirror replica/schema.sql. CodingKeys spell the snake_case column names out,
 // so nothing depends on automatic key conversion. Columns a type leaves out keep their SQL default.
 
+enum ThemeSetting: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
+    case system, light, dark
+}
+
+enum PreviousValuesSource: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
+    case any
+    case sameRoutine = "same_routine"
+}
+
+enum SoundVolume: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
+    case off, low, normal, high
+}
+
+/// One step of the warm-up formula: a share of the working weight for some reps.
+struct WarmupStep: Codable, Hashable {
+    var percent: Double
+    var reps: Int
+}
+
 struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
     static let databaseTableName = "settings"
 
     var id: Int = 1
     var weightUnit: WeightUnit
     var distanceUnit: DistanceUnit
+    /// Calendar.weekday of the first day of the week (1 = Sunday, 2 = Monday).
+    var firstDayOfWeek: Int = 2
+    var theme: ThemeSetting = .system
     var defaultRestSeconds: Int?
+    var previousValuesSource: PreviousValuesSource = .any
+    var rpeEnabled: Bool = false
+    var plateCalculatorEnabled: Bool = true
+    var warmupCalculatorEnabled: Bool = true
+    var warmupFormula: String = AppSettings.defaultWarmupFormula
+    var plateRoundingKg: Double = 2.5
+    var dumbbellRoundingKg: Double = 2
+    var barWeightKg: Double = 20
+    var availablePlatesKg: String = "[25,20,15,10,5,2.5,1.25]"
     var includeWarmupsInStats: Bool
     var keepAwake: Bool
+    var smartSupersetScroll: Bool = true
+    var inlineTimer: Bool = true
+    var livePrEnabled: Bool = true
+    var soundVolume: SoundVolume = .normal
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
-        case id
+        case id, theme
         case weightUnit = "weight_unit"
         case distanceUnit = "distance_unit"
+        case firstDayOfWeek = "first_day_of_week"
         case defaultRestSeconds = "default_rest_seconds"
+        case previousValuesSource = "previous_values_source"
+        case rpeEnabled = "rpe_enabled"
+        case plateCalculatorEnabled = "plate_calculator_enabled"
+        case warmupCalculatorEnabled = "warmup_calculator_enabled"
+        case warmupFormula = "warmup_formula"
+        case plateRoundingKg = "plate_rounding_kg"
+        case dumbbellRoundingKg = "dumbbell_rounding_kg"
+        case barWeightKg = "bar_weight_kg"
+        case availablePlatesKg = "available_plates_kg"
         case includeWarmupsInStats = "include_warmups_in_stats"
         case keepAwake = "keep_awake"
+        case smartSupersetScroll = "smart_superset_scroll"
+        case inlineTimer = "inline_timer"
+        case livePrEnabled = "live_pr_enabled"
+        case soundVolume = "sound_volume"
         case updatedAt = "updated_at"
+    }
+
+    static let defaultWarmupFormula = #"[{"percent":40,"reps":10},{"percent":60,"reps":5},{"percent":80,"reps":3}]"#
+
+    static let defaults = AppSettings(weightUnit: .kg, distanceUnit: .km, defaultRestSeconds: 90,
+                                      includeWarmupsInStats: false, keepAwake: true, updatedAt: Date())
+
+    var warmupSteps: [WarmupStep] {
+        get {
+            (try? JSONDecoder().decode([WarmupStep].self, from: Data(warmupFormula.utf8)))
+                ?? (try? JSONDecoder().decode([WarmupStep].self, from: Data(Self.defaultWarmupFormula.utf8))) ?? []
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue), let text = String(data: data, encoding: .utf8) {
+                warmupFormula = text
+            }
+        }
+    }
+
+    /// Plates available per side, heaviest first, in kg.
+    var plates: [Double] {
+        get {
+            ((try? JSONDecoder().decode([Double].self, from: Data(availablePlatesKg.utf8))) ?? [25, 20, 15, 10, 5, 2.5, 1.25])
+                .sorted(by: >)
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue.sorted(by: >)), let text = String(data: data, encoding: .utf8) {
+                availablePlatesKg = text
+            }
+        }
+    }
+
+    var calendar: Calendar {
+        var c = Calendar.current
+        c.firstWeekday = firstDayOfWeek
+        return c
     }
 }
 

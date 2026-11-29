@@ -17,13 +17,13 @@ struct ProfileView: View {
             .listRowBackground(Palette.surface)
 
             Section("Progress") {
-                stub("Statistics", symbol: "chart.bar.xaxis", id: "S20")
+                NavigationLink { StatisticsView() } label: { Label("Statistics", systemImage: "chart.bar.xaxis") }
                 NavigationLink {
                     ExerciseListView()
                 } label: {
                     Label("Exercises and records", systemImage: "trophy")
                 }
-                stub("Calendar", symbol: "calendar", id: "S18")
+                NavigationLink { CalendarView() } label: { Label("Calendar", systemImage: "calendar") }
                 stub("Body measurements", symbol: "ruler", id: "S21")
             }
             .listRowBackground(Palette.surface)

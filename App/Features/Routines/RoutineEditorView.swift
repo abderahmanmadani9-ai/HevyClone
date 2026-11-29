@@ -107,6 +107,11 @@ struct RoutineEditorView: View {
         let exercise = draft.exercises[i]
         let type = exercise.template.type
         return VStack(alignment: .leading, spacing: Space.xs) {
+            if let group = exercise.supersetGroup {
+                Label("Superset", systemImage: "link")
+                    .font(TypeScale.xs)
+                    .foregroundStyle(Palette.superset[group % Palette.superset.count])
+            }
             HStack(alignment: .firstTextBaseline) {
                 Text(exercise.template.title)
                     .font(TypeScale.label)
@@ -119,6 +124,19 @@ struct RoutineEditorView: View {
                     Button("Move down", systemImage: "arrow.down") { move(i, by: 1) }.disabled(i == draft.exercises.count - 1)
                     if type.fields.contains(.reps) {
                         Toggle("Use a rep range", isOn: $draft.exercises[i].usesRepRange)
+                    }
+                    let others = draft.exercises.filter { $0.id != exercise.id }
+                    if !others.isEmpty {
+                        Menu {
+                            ForEach(others) { other in
+                                Button(other.template.title) { joinSuperset(exercise.id, with: other.id) }
+                            }
+                        } label: {
+                            Label("Superset with…", systemImage: "link")
+                        }
+                    }
+                    if exercise.supersetGroup != nil {
+                        Button("Remove from superset", systemImage: "link.badge.plus") { leaveSuperset(exercise.id) }
                     }
                     Divider()
                     Button(role: .destructive) {
@@ -268,6 +286,31 @@ struct RoutineEditorView: View {
 
     private func number(of j: Int, in exercise: RoutineDraft.Exercise) -> Int {
         max(1, exercise.sets.prefix(j + 1).filter { $0.type != .warmup }.count)
+    }
+
+    private func joinSuperset(_ id: String, with otherId: String) {
+        guard let a = draft.exercises.firstIndex(where: { $0.id == id }),
+              let b = draft.exercises.firstIndex(where: { $0.id == otherId }) else { return }
+        let next = (draft.exercises.compactMap(\.supersetGroup).max() ?? 0) + 1
+        let group = draft.exercises[b].supersetGroup ?? draft.exercises[a].supersetGroup ?? next
+        if let old = draft.exercises[a].supersetGroup, old != group { dissolveIfAlone(old, leaving: id) }
+        draft.exercises[a].supersetGroup = group
+        draft.exercises[b].supersetGroup = group
+        // Keep the superset together: move the exercise right after the group's last member.
+        let moving = draft.exercises.remove(at: a)
+        let last = draft.exercises.lastIndex { $0.supersetGroup == group } ?? (draft.exercises.count - 1)
+        draft.exercises.insert(moving, at: last + 1)
+    }
+
+    private func leaveSuperset(_ id: String) {
+        guard let i = draft.exercises.firstIndex(where: { $0.id == id }), let group = draft.exercises[i].supersetGroup else { return }
+        draft.exercises[i].supersetGroup = nil
+        dissolveIfAlone(group, leaving: id)
+    }
+
+    private func dissolveIfAlone(_ group: Int, leaving id: String) {
+        let members = draft.exercises.indices.filter { draft.exercises[$0].supersetGroup == group && draft.exercises[$0].id != id }
+        if members.count == 1 { draft.exercises[members[0]].supersetGroup = nil }
     }
 
     private func move(_ i: Int, by offset: Int) {

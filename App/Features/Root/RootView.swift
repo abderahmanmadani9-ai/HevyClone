@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var tab: AppTab = .workout
     @State private var toast: String?
+    @State private var summary: TemplateRoute?
 
     var body: some View {
         @Bindable var session = session
@@ -22,14 +23,19 @@ struct RootView: View {
                 .tag(AppTab.profile)
         }
         .tint(Palette.accent)
-        .fullScreenCover(isPresented: $session.isPresented) {
-            LiveWorkoutView(onFinished: {
-                tab = .history
-                let records = session.lastSavedRecordCount
-                toast = records == 0 ? "Workout saved"
-                    : "Workout saved · \(records) new record\(records == 1 ? "" : "s")"
-            })
-            .environment(session)
+        .preferredColorScheme(colorScheme)
+        .fullScreenCover(isPresented: $session.isPresented, onDismiss: {
+            // Just saved: show the summary (S15) once the workout screen is gone.
+            if let id = session.lastSavedWorkoutId {
+                session.lastSavedWorkoutId = nil
+                summary = TemplateRoute(id: id)
+            }
+        }) {
+            LiveWorkoutView(onFinished: { tab = .history })
+                .environment(session)
+        }
+        .sheet(item: $summary) { route in
+            WorkoutSummaryView(workoutId: route.id).environment(session)
         }
         .overlay(alignment: .top) {
             if let toast {
@@ -46,8 +52,20 @@ struct RootView: View {
             toast = nil
         }
         .onAppear {
+            // A summary that never showed (app closed in between) is skipped.
+            session.lastSavedWorkoutId = nil
             // Back from a closed app with a workout running: reopen it where it was.
             if session.bundle != nil { session.isPresented = true }
+        }
+    }
+}
+
+extension RootView {
+    private var colorScheme: ColorScheme? {
+        switch session.settings.theme {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
         }
     }
 }

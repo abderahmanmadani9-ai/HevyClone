@@ -419,12 +419,22 @@ extension AppDatabase {
         let sets = try WorkoutSet.filter(items.map(\.id).contains(Column("workout_exercise_id")))
             .order(Column("position")).fetchAll(db)
         let setsByExercise = Dictionary(grouping: sets, by: \.workoutExerciseId)
+        // "Last time in this routine" when that setting is on and the workout came from a routine.
+        let previousSource = try AppSettings.fetchOne(db, key: 1)?.previousValuesSource
+        let sameRoutine = withPrevious && workout.routineId != nil && previousSource == .sameRoutine
         var exercises: [WorkoutExerciseBundle] = []
         for item in items {
             guard let template = templateById[item.exerciseTemplateId] else { continue }
-            let previous = try withPrevious
-                ? previousSets(db, templateId: template.id, before: workout.startTime, excludingWorkout: workout.id)
-                : []
+            var previous: [WorkoutSet] = []
+            if withPrevious {
+                if sameRoutine {
+                    previous = try previousSets(db, templateId: template.id, before: workout.startTime,
+                                                excludingWorkout: workout.id, routineId: workout.routineId)
+                }
+                if previous.isEmpty {
+                    previous = try previousSets(db, templateId: template.id, before: workout.startTime, excludingWorkout: workout.id)
+                }
+            }
             exercises.append(WorkoutExerciseBundle(item: item, template: template,
                                                    sets: setsByExercise[item.id] ?? [], previous: previous))
         }
@@ -432,17 +442,19 @@ extension AppDatabase {
     }
 
     /// Completed sets of the most recent finished workout before `before` containing this exercise.
-    static func previousSets(_ db: Database, templateId: String, before: Date, excludingWorkout: String) throws -> [WorkoutSet] {
+    static func previousSets(_ db: Database, templateId: String, before: Date, excludingWorkout: String,
+                             routineId: String? = nil) throws -> [WorkoutSet] {
         try WorkoutSet.fetchAll(db, sql: """
             SELECT s.* FROM workout_set s
             WHERE s.completed = 1 AND s.workout_exercise_id = (
                 SELECT e.id FROM workout_exercise e
                 JOIN workout w ON w.id = e.workout_id
                 WHERE e.exercise_template_id = ? AND w.is_in_progress = 0 AND w.id != ? AND w.start_time < ?
+                  AND (? IS NULL OR w.routine_id = ?)
                 ORDER BY w.start_time DESC, e.position ASC
                 LIMIT 1)
             ORDER BY s.position
-            """, arguments: [templateId, excludingWorkout, before])
+            """, arguments: [templateId, excludingWorkout, before, routineId, routineId])
     }
 
     /// New exercise in a workout: as many sets as last time, same set types, values empty

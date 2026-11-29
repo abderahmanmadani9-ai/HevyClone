@@ -9,7 +9,10 @@ final class AppDatabase {
     init(_ writer: any DatabaseWriter) throws {
         self.writer = writer
         try Self.migrator.migrate(writer)
-        try writer.write { db in try Self.syncLibraryIfChanged(db) }
+        try writer.write { db in
+            try Self.syncLibraryIfChanged(db)
+            try Self.deleteEmptyFinishedWorkouts(db)
+        }
     }
 
     private static var migrator: DatabaseMigrator {

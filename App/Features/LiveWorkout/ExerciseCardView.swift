@@ -11,11 +11,23 @@ struct ExerciseCardView: View {
     var onShowDetail: () -> Void = {}
 
     @State private var notes = ""
+    @State private var showPlates = false
+    @State private var showWarmups = false
+
+    private var type: ExerciseType { exercise.template.type }
+    private var showsRPE: Bool { session.settings.rpeEnabled && type.fields.contains(.reps) }
+    private var group: Int? { exercise.item.supersetGroup }
+    private var usesWeight: Bool { type.fields.contains(.weight) && !type.isAssisted }
 
     private static let restChoices: [Int] = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
+            if let group {
+                Label("Superset", systemImage: "link")
+                    .font(TypeScale.xs)
+                    .foregroundStyle(Palette.superset[group % Palette.superset.count])
+            }
             header
             if let pinned = exercise.template.pinnedNote, !pinned.isEmpty {
                 Label(pinned, systemImage: "pin.fill")
@@ -41,7 +53,9 @@ struct ExerciseCardView: View {
                     onToggle: { session.toggleSet(set.id) },
                     onType: { session.setType($0, for: set.id) },
                     onDelete: { session.deleteSet(set.id) },
-                    records: session.liveRecords[set.id] ?? [])
+                    records: session.liveRecords[set.id] ?? [],
+                    showsRPE: showsRPE,
+                    inlineTimer: session.settings.inlineTimer && !session.isEditing)
             }
             Button {
                 session.addSet(to: exercise.id)
@@ -51,6 +65,21 @@ struct ExerciseCardView: View {
             .buttonStyle(.app(.tinted, size: .md, fullWidth: true))
         }
         .card()
+        .overlay(alignment: .leading) {
+            if let group {
+                RoundedRectangle(cornerRadius: Layout.stripeWidth / 2)
+                    .fill(Palette.superset[group % Palette.superset.count])
+                    .frame(width: Layout.stripeWidth)
+                    .padding(.vertical, Space.sm)
+                    .accessibilityHidden(true)
+            }
+        }
+        .sheet(isPresented: $showPlates) {
+            PlateCalculatorView(startKg: suggestedWeightKg).environment(session)
+        }
+        .sheet(isPresented: $showWarmups) {
+            WarmupCalculatorView(exercise: exercise, startKg: suggestedWeightKg).environment(session)
+        }
         .onAppear { notes = exercise.item.notes ?? "" }
         .onChange(of: notes) { _, text in session.setNotes(text, for: exercise.id) }
     }
@@ -73,6 +102,25 @@ struct ExerciseCardView: View {
                     .disabled(index == 0)
                 Button("Move down", systemImage: "arrow.down") { session.moveExercise(exercise.id, by: 1) }
                     .disabled(index >= count - 1)
+                let others = (session.bundle?.exercises ?? []).filter { $0.id != exercise.id }
+                if !others.isEmpty {
+                    Menu {
+                        ForEach(others) { other in
+                            Button(other.template.title) { session.joinSuperset(exercise.id, with: other.id) }
+                        }
+                    } label: {
+                        Label(group == nil ? "Superset with…" : "Add to superset with…", systemImage: "link")
+                    }
+                }
+                if group != nil {
+                    Button("Remove from superset", systemImage: "link.badge.plus") { session.leaveSuperset(exercise.id) }
+                }
+                if usesWeight && session.settings.warmupCalculatorEnabled && !session.isEditing {
+                    Button("Add warm-up sets", systemImage: "flame") { showWarmups = true }
+                }
+                if usesWeight && session.settings.plateCalculatorEnabled && exercise.template.equipment == .barbell {
+                    Button("Plate calculator", systemImage: "circle.grid.2x1") { showPlates = true }
+                }
                 Divider()
                 Button(role: .destructive) {
                     session.removeExercise(exercise.id)
@@ -113,6 +161,12 @@ struct ExerciseCardView: View {
                 headerText(title(for: field))
                     .frame(width: field == .reps ? Layout.setColReps : Layout.setColWeight)
             }
+            if session.settings.inlineTimer && !session.isEditing && type.fields.contains(.duration) {
+                Color.clear.frame(width: Layout.setColRpe, height: 1)
+            }
+            if showsRPE {
+                headerText("RPE").frame(width: Layout.setColRpe)
+            }
             Image(systemName: "checkmark")
                 .font(TypeScale.xs)
                 .foregroundStyle(Palette.textMuted)
@@ -136,6 +190,13 @@ struct ExerciseCardView: View {
             return exercise.template.type.usesLongDistance ? session.settings.distanceUnit.label.uppercased() : "M"
         case .duration: return "TIME"
         }
+    }
+
+    /// Weight to start the calculators with: the first working set with a value, else last time's.
+    private var suggestedWeightKg: Double? {
+        let working = exercise.sets.filter { $0.type != .warmup }
+        return working.compactMap(\.weightKg).first
+            ?? exercise.previous.filter { $0.type != .warmup }.compactMap(\.weightKg).max()
     }
 
     /// Working sets are numbered 1, 2, 3... Warm-ups don't take a number.

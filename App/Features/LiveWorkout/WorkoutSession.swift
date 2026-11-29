@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UserNotifications
+import AudioToolbox
 
 /// State for one workout on screen: the one in progress (S06), or a finished one being edited (F09).
 /// Every change is written to the database at once, so closing the app never loses a set.
@@ -25,6 +26,12 @@ final class WorkoutSession: Identifiable {
     private(set) var liveRecords: [String: [RecordKind]] = [:]
     /// Records held by the last saved workout (for the "saved" toast).
     private(set) var lastSavedRecordCount = 0
+    /// The workout just saved from the live screen (opens the summary, S15).
+    var lastSavedWorkoutId: String?
+    /// Exercise the live screen should scroll to (smart superset scrolling).
+    var scrollTarget: String?
+    /// Editing a just-created past workout: Cancel deletes it instead of restoring it.
+    let deleteOnCancel: Bool
 
     // Rest timer
     private(set) var restEndsAt: Date?
@@ -34,12 +41,11 @@ final class WorkoutSession: Identifiable {
     @ObservationIgnored private var historyBestsCache: [String: [RecordKey: RecordBest]] = [:]
     @ObservationIgnored private var snapshot: WorkoutBundle?
 
-    init(db: AppDatabase, editing workoutId: String? = nil) {
+    init(db: AppDatabase, editing workoutId: String? = nil, deleteOnCancel: Bool = false) {
         self.db = db
         self.editingId = workoutId
-        self.settings = (try? db.settings()) ?? AppSettings(
-            weightUnit: .kg, distanceUnit: .km, defaultRestSeconds: 90,
-            includeWarmupsInStats: false, keepAwake: true, updatedAt: Date())
+        self.deleteOnCancel = deleteOnCancel
+        self.settings = (try? db.settings()) ?? .defaults
         reload()
         if isEditing {
             snapshot = bundle
@@ -133,6 +139,7 @@ final class WorkoutSession: Identifiable {
             lastSavedRecordCount = try db.finishWorkout(id: b.workout.id, title: title, notes: notes,
                                                         start: start, end: end, alsoRecompute: removed)
             if updateRoutine { try db.updateRoutine(fromWorkout: b.workout.id) }
+            if !isEditing { lastSavedWorkoutId = b.workout.id }
             clearRest(persist: false)
             if !isEditing { bundle = nil }
             snapshot = nil
@@ -160,8 +167,56 @@ final class WorkoutSession: Identifiable {
     /// Editing only: puts the workout back as it was when editing started.
     func cancelEdits() {
         guard isEditing, let snapshot else { return }
-        perform { try db.restoreWorkout(snapshot) }
+        if deleteOnCancel {
+            perform { try db.deleteWorkout(id: snapshot.workout.id) }
+        } else {
+            perform { try db.restoreWorkout(snapshot) }
+        }
         self.snapshot = nil
+    }
+
+    // MARK: Supersets, warm-ups, start time
+
+    func joinSuperset(_ exerciseId: String, with otherId: String) {
+        perform {
+            try db.joinSuperset(exerciseId, with: otherId)
+            reload()
+        }
+    }
+
+    func leaveSuperset(_ exerciseId: String) {
+        perform {
+            try db.leaveSuperset(exerciseId)
+            reload()
+        }
+    }
+
+    func insertWarmups(_ sets: [WarmupMath.WarmupSet], into exerciseId: String, steps: [WarmupStep]) {
+        perform {
+            try db.insertWarmups(sets, into: exerciseId)
+            var s = settings
+            s.warmupSteps = steps
+            if s != settings {
+                try db.saveSettings(s)
+                settings = s
+            }
+            reload()
+        }
+    }
+
+    func setStartTime(_ date: Date) {
+        guard let id = bundle?.workout.id else { return }
+        perform {
+            try db.setStartTime(date, workoutId: id)
+            reload()
+        }
+    }
+
+    /// Superset members of an exercise, in workout order (just the exercise when not in one).
+    func supersetMembers(of exerciseId: String) -> [WorkoutExerciseBundle] {
+        guard let exercises = bundle?.exercises, let e = exercises.first(where: { $0.id == exerciseId }) else { return [] }
+        guard let group = e.item.supersetGroup else { return [e] }
+        return exercises.filter { $0.item.supersetGroup == group }
     }
 
     // MARK: Exercises
@@ -292,16 +347,35 @@ final class WorkoutSession: Identifiable {
         }
         if set.completed {
             Haptics.setCompleted()
-            if !isEditing, let rest = exercise.item.restSeconds, rest > 0 {
-                startRest(seconds: rest, exerciseId: exercise.id)
-            }
+            afterTick(in: exercise.id)
         }
         refreshRecords(for: setId)
     }
 
+    /// After a tick: in a superset, go to the next exercise of the round without resting;
+    /// rest once the round is done (after its last exercise). Otherwise just rest.
+    private func afterTick(in exerciseId: String) {
+        guard !isEditing, let exercise = exercise(exerciseId) else { return }
+        let members = supersetMembers(of: exerciseId)
+        let hasPending: (WorkoutExerciseBundle) -> Bool = { $0.sets.contains { !$0.completed } }
+        if members.count > 1, let i = members.firstIndex(where: { $0.id == exerciseId }) {
+            let later = members[(i + 1)...].first(where: hasPending)
+            if let next = later {
+                if settings.smartSupersetScroll { scrollTarget = next.id }
+                return
+            }
+            if settings.smartSupersetScroll, let first = members.first(where: hasPending), first.id != exerciseId {
+                scrollTarget = first.id
+            }
+        }
+        if let rest = exercise.item.restSeconds, rest > 0 {
+            startRest(seconds: rest, exerciseId: exerciseId)
+        }
+    }
+
     /// Recomputes the live records of one set (live workout only).
     private func refreshRecords(for setId: String) {
-        guard !isEditing, let found = indices(of: setId) else { return }
+        guard !isEditing, settings.livePrEnabled, let found = indices(of: setId) else { return }
         let exercise = bundle!.exercises[found.0]
         let set = exercise.sets[found.1]
         let templateId = exercise.template.id
@@ -353,6 +427,7 @@ final class WorkoutSession: Identifiable {
 
     private func restFinished() {
         Haptics.restDone()
+        if settings.soundVolume != .off { AudioServicesPlaySystemSound(SystemSoundID(1005)) }
         clearRest(persist: true)
     }
 
