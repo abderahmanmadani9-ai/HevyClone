@@ -68,7 +68,7 @@ enum Recovery {
             let hours = f > threshold ? tau(muscle) * log(f / threshold) : 0
             return Status(muscle: muscle, recovered: recovered, hoursToReady: hours)
         }
-        .filter { $0.recovered < 0.995 }
+        .filter { $0.recovered < 0.97 }   // 97 % and up counts as recovered
         .sorted { $0.recovered < $1.recovered }
     }
 }

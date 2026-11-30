@@ -46,7 +46,12 @@ jobs:
             -project Liftlog.xcodeproj -scheme Liftlog \
             -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO | tee test.log | grep -E "error:|warning: unre|Test Case|Executed|\*\* TEST" || true
-          grep -q "\*\* TEST SUCCEEDED \*\*" test.log
+          if ! grep -q "\*\* TEST SUCCEEDED \*\*" test.log; then
+            # Logs need a GitHub login; annotations are public, so surface the errors there.
+            MSG=$(grep -E "error:|: error|failed \(|XCTAssert|Fatal|crash" test.log | grep -v "^Test Suite" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Unit tests failed::${MSG:-no error lines found, see build-logs artifact}"
+            exit 1
+          fi
 
       - name: Archive (unsigned)
         run: |
@@ -57,7 +62,11 @@ jobs:
             -destination "generic/platform=iOS" \
             -archivePath build/Liftlog.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tee archive.log | grep -E "error:|\*\* ARCHIVE" || true
-          test -d build/Liftlog.xcarchive/Products/Applications/Liftlog.app
+          if [ ! -d build/Liftlog.xcarchive/Products/Applications/Liftlog.app ]; then
+            MSG=$(grep -E "error:" archive.log | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Archive failed::${MSG:-see build-logs artifact}"
+            exit 1
+          fi
 
       - name: Package IPA
         run: |
