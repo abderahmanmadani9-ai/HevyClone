@@ -9,3 +9,5 @@ test.log
 archive.log
 App/Info.plist
 .claude/
+replica/reviews.csv
+replica/feedback.md
