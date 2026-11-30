@@ -18,6 +18,7 @@ struct ExercisePickerView: View {
     @State private var recent: [ExerciseTemplate] = []
     @State private var loadError: String?
     @State private var creating = false
+    @State private var secondary: [String: [Muscle]] = [:]
 
     private var filterKey: String { "\(query)|\(muscle?.rawValue ?? "")|\(equipment?.rawValue ?? "")" }
     private var isFiltering: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || muscle != nil || equipment != nil }
@@ -142,7 +143,7 @@ struct ExercisePickerView: View {
                     Text(exercise.title)
                         .font(TypeScale.base)
                         .foregroundStyle(Palette.text)
-                    Text(exercise.primaryMuscle.displayName)
+                    Text(([exercise.primaryMuscle] + (secondary[exercise.id] ?? [])).map(\.displayName).joined(separator: " · "))
                         .font(TypeScale.sm)
                         .foregroundStyle(Palette.textMuted)
                 }
@@ -177,6 +178,7 @@ struct ExercisePickerView: View {
     private func load() {
         do {
             results = try session.db.exercises(matching: query, muscle: muscle, equipment: equipment)
+            if secondary.isEmpty { secondary = try session.db.writer.read { try AppDatabase.secondaryMuscles($0) } }
             if recent.isEmpty {
                 let ids = try session.db.recentExerciseIds()
                 recent = try ids.compactMap { try session.db.exercise(id: $0) }

@@ -17,6 +17,7 @@ struct LiveWorkoutView: View {
     @State private var confirmCancel = false
     @State private var detail: TemplateRoute?
     @State private var editingStart = false
+    @State private var reordering = false
     @State private var startDraft = Date()
 
     struct ReplaceTarget: Identifiable { let id: String }
@@ -98,6 +99,9 @@ struct LiveWorkoutView: View {
             }
             .environment(session)
         }
+        .sheet(isPresented: $reordering) {
+            ReorderExercisesView().environment(session)
+        }
         .sheet(isPresented: $editingStart) {
             NavigationStack {
                 Form {
@@ -171,7 +175,8 @@ struct LiveWorkoutView: View {
                     ForEach(Array(bundle.exercises.enumerated()), id: \.element.id) { index, exercise in
                         ExerciseCardView(exercise: exercise, index: index, count: bundle.exercises.count,
                                          onReplace: { replacing = ReplaceTarget(id: exercise.id) },
-                                         onShowDetail: { detail = TemplateRoute(id: exercise.template.id) })
+                                         onShowDetail: { detail = TemplateRoute(id: exercise.template.id) },
+                                         onReorder: { reordering = true })
                             .id(exercise.id)
                     }
                     Button {

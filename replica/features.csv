@@ -1,5 +1,5 @@
 feature,area,priority,original,clone,notes
-Pick weight distance and measurement units on first launch,onboarding,must,yes,partial,"S01; storage always kg / m / s; clone: in Settings, no onboarding screen yet; measurement unit later"
+Pick weight distance and measurement units on first launch,onboarding,must,yes,yes,S01; storage always kg / m / s; clone: first-launch screen (S01); measurement unit later
 Seeded exercise library (names muscles equipment type),library,must,yes,yes,"S04; own list of generic exercise names; no Hevy media; clone: 167 exercises, movement-first names, French search words; library syncs on app update"
 Search the exercise library,library,must,yes,yes,S04; clone: words in any order
 Filter exercises by equipment and muscle,library,must,yes,yes,S04; clone: secondary muscles match too
@@ -13,13 +13,13 @@ Start a workout from a routine with sets prefilled,workout,must,yes,yes,F03
 Live stopwatch with volume and set count in the header,workout,must,yes,yes,S06
 Log weight and reps per set and tick it complete,workout,must,yes,yes,S06 set row; clone: empty row takes last time's values on tick
 Inputs adapt to exercise type (reps only / duration / distance / assisted / weight+duration),workout,must,yes,yes,8 types from API enum; clone: all 8 types
-Add and swipe-delete sets,workout,must,yes,partial,S06; clone: delete from the set-type menu; no swipe gesture yet
+Add and swipe-delete sets,workout,must,yes,yes,S06; clone: swipe left to delete; move up/down in the set menu
 Set types warm-up normal failure drop,workout,must,yes,yes,S07
 PREVIOUS column with last session values,workout,must,yes,yes,S06; setting any workout vs same routine; clone: any workout or same routine (setting)
 Rest timer auto-starts on set complete with -15/+15/skip,workout,must,yes,yes,S11 F05
 Rest timer alert when the app is in background or locked,workout,must,yes,yes,local notification scheduled at tick; clone: local notification; no custom sound
 In-progress workout survives the app being killed,workout,must,yes,yes,clone-only requirement; persist every edit; clone: incl. running rest timer; covered by a unit test
-Add replace remove and reorder exercises mid-workout,workout,must,yes,partial,"S08 S09; clone: reorder is move up/down, no drag"
+Add replace remove and reorder exercises mid-workout,workout,must,yes,yes,S08 S09; clone: drag to reorder in a sheet (S09)
 Exercise notes in a workout,workout,must,yes,yes,S06
 Finish and save with title duration start time description,workout,must,yes,yes,S14; block if no completed set; clone: duration set in minutes
 Discard a workout in progress,workout,must,yes,yes,S06 confirm
@@ -72,3 +72,9 @@ Account sign-up and cloud sync,accounts,skip,yes,skip,local-first for personal u
 Apple Watch / Wear OS app,devices,skip,yes,skip,out of slice for v1
 Strava sync,integrations,skip,yes,skip,out of slice
 Hevy name logo icons colours and copy,brand,skip,yes,skip,trademark and copyright; replica-brand makes your own
+Idle workout check: save at the last set when forgotten,workout,should,no,yes,fix from reviews (replica/fixes.md)
+Reorder sets within an exercise,workout,should,no,yes,fix from reviews
+Routine card shows when it was last done,routines,could,no,yes,fix from reviews
+Secondary muscles shown in the exercise picker,library,could,no,yes,fix from reviews
+Stretches and mobility drills in the library,library,should,no,yes,fix from reviews; 12 added
+Nothing behind a paywall,pricing,must,no,yes,fix from reviews; personal app

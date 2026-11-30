@@ -48,6 +48,7 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
     var inlineTimer: Bool = true
     var livePrEnabled: Bool = true
     var soundVolume: SoundVolume = .normal
+    var onboardedAt: Date?
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
@@ -71,6 +72,7 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
         case inlineTimer = "inline_timer"
         case livePrEnabled = "live_pr_enabled"
         case soundVolume = "sound_volume"
+        case onboardedAt = "onboarded_at"
         case updatedAt = "updated_at"
     }
 

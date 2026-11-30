@@ -206,6 +206,11 @@ struct WorkoutHomeView: View {
                 }
                 .accessibilityLabel("Options for \(card.routine.title)")
             }
+            if let last = card.lastDone {
+                Label("Last done \(last.formatted(.relative(presentation: .named)))", systemImage: "clock")
+                    .font(TypeScale.xs)
+                    .foregroundStyle(Palette.textMuted)
+            }
             if !card.exerciseNames.isEmpty {
                 Text(card.exerciseNames.joined(separator: ", "))
                     .font(TypeScale.sm)

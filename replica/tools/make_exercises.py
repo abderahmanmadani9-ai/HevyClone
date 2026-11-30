@@ -182,6 +182,18 @@ clean_and_press|Clean and Press (Barbell)|WR|full_body|shoulders|barbell|epaule 
 barbell_thruster|Thruster (Barbell)|WR|full_body|quadriceps,shoulders|barbell|thruster
 dumbbell_snatch|Snatch (Dumbbell)|WR|full_body|shoulders|dumbbell|arrache haltere
 turkish_get_up|Turkish Get-Up (Kettlebell)|WR|full_body|shoulders,abdominals|kettlebell|releve turc
+hamstring_stretch|Hamstring Stretch|DU|hamstrings||none|etirement ischios;stretch
+hip_flexor_stretch|Hip Flexor Stretch|DU|quadriceps|glutes|none|etirement psoas;fente etirement
+couch_stretch|Couch Stretch|DU|quadriceps||none|etirement quadriceps
+pigeon_stretch|Pigeon Stretch|DU|glutes||none|pigeon;etirement fessier
+childs_pose|Child's Pose|DU|lower_back|lats|none|posture enfant;etirement dos
+cat_cow|Cat-Cow|RO|lower_back|abdominals|none|chat vache;mobilite
+thread_the_needle|Thread the Needle|RO|upper_back|shoulders|none|enfiler aiguille;rotation thoracique
+worlds_greatest_stretch|World's Greatest Stretch|RO|full_body||none|meilleur etirement;mobilite
+doorway_chest_stretch|Doorway Chest Stretch|DU|chest|shoulders|none|etirement pectoraux
+band_shoulder_dislocate|Shoulder Dislocate (Band)|RO|shoulders|upper_back|resistance_band|passe epaule elastique
+deep_squat_hold|Deep Squat Hold|DU|quadriceps|glutes,adductors|none|squat profond;mobilite hanches
+calf_stretch|Calf Stretch|DU|calves||none|etirement mollets
 wall_ball|Wall Ball|WR|full_body|quadriceps,shoulders|other|wall ball
 """
 

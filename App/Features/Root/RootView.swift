@@ -8,6 +8,9 @@ struct RootView: View {
     @State private var tab: AppTab = .workout
     @State private var toast: String?
     @State private var summary: TemplateRoute?
+    @State private var onboarding = false
+    @State private var askIdle = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var session = session
@@ -37,6 +40,19 @@ struct RootView: View {
         .sheet(item: $summary) { route in
             WorkoutSummaryView(workoutId: route.id).environment(session)
         }
+        .sheet(isPresented: $onboarding) {
+            OnboardingView().environment(session)
+        }
+        .alert("Still training?", isPresented: $askIdle) {
+            Button("Save it, ending at my last set") { session.finishAtLastActivity() }
+            Button("Keep going") { session.isPresented = true }
+            Button("Discard it", role: .destructive) { session.discard() }
+        } message: {
+            Text("This workout hasn't had a ticked set for over 3 hours.")
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { checkIdle() }
+        }
         .overlay(alignment: .top) {
             if let toast {
                 Toast(text: toast)
@@ -54,13 +70,25 @@ struct RootView: View {
         .onAppear {
             // A summary that never showed (app closed in between) is skipped.
             session.lastSavedWorkoutId = nil
-            // Back from a closed app with a workout running: reopen it where it was.
-            if session.bundle != nil { session.isPresented = true }
+            if session.settings.onboardedAt == nil {
+                onboarding = true
+            } else if session.looksAbandoned {
+                askIdle = true
+            } else if session.bundle != nil {
+                // Back from a closed app with a workout running: reopen it where it was.
+                session.isPresented = true
+            }
         }
     }
 }
 
 extension RootView {
+    private func checkIdle() {
+        guard session.looksAbandoned, !askIdle, !onboarding else { return }
+        session.isPresented = false
+        askIdle = true
+    }
+
     private var colorScheme: ColorScheme? {
         switch session.settings.theme {
         case .system: return nil

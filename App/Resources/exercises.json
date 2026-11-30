@@ -2185,6 +2185,161 @@
   ]
  },
  {
+  "id": "hamstring_stretch",
+  "title": "Hamstring Stretch",
+  "type": "duration",
+  "primary": "hamstrings",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "etirement ischios",
+   "stretch"
+  ]
+ },
+ {
+  "id": "hip_flexor_stretch",
+  "title": "Hip Flexor Stretch",
+  "type": "duration",
+  "primary": "quadriceps",
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "etirement psoas",
+   "fente etirement"
+  ]
+ },
+ {
+  "id": "couch_stretch",
+  "title": "Couch Stretch",
+  "type": "duration",
+  "primary": "quadriceps",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "etirement quadriceps"
+  ]
+ },
+ {
+  "id": "pigeon_stretch",
+  "title": "Pigeon Stretch",
+  "type": "duration",
+  "primary": "glutes",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "pigeon",
+   "etirement fessier"
+  ]
+ },
+ {
+  "id": "childs_pose",
+  "title": "Child's Pose",
+  "type": "duration",
+  "primary": "lower_back",
+  "secondary": [
+   "lats"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "posture enfant",
+   "etirement dos"
+  ]
+ },
+ {
+  "id": "cat_cow",
+  "title": "Cat-Cow",
+  "type": "reps_only",
+  "primary": "lower_back",
+  "secondary": [
+   "abdominals"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "chat vache",
+   "mobilite"
+  ]
+ },
+ {
+  "id": "thread_the_needle",
+  "title": "Thread the Needle",
+  "type": "reps_only",
+  "primary": "upper_back",
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "enfiler aiguille",
+   "rotation thoracique"
+  ]
+ },
+ {
+  "id": "worlds_greatest_stretch",
+  "title": "World's Greatest Stretch",
+  "type": "reps_only",
+  "primary": "full_body",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "meilleur etirement",
+   "mobilite"
+  ]
+ },
+ {
+  "id": "doorway_chest_stretch",
+  "title": "Doorway Chest Stretch",
+  "type": "duration",
+  "primary": "chest",
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "etirement pectoraux"
+  ]
+ },
+ {
+  "id": "band_shoulder_dislocate",
+  "title": "Shoulder Dislocate (Band)",
+  "type": "reps_only",
+  "primary": "shoulders",
+  "secondary": [
+   "upper_back"
+  ],
+  "equipment": "resistance_band",
+  "aliases": [
+   "passe epaule elastique"
+  ]
+ },
+ {
+  "id": "deep_squat_hold",
+  "title": "Deep Squat Hold",
+  "type": "duration",
+  "primary": "quadriceps",
+  "secondary": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "none",
+  "aliases": [
+   "squat profond",
+   "mobilite hanches"
+  ]
+ },
+ {
+  "id": "calf_stretch",
+  "title": "Calf Stretch",
+  "type": "duration",
+  "primary": "calves",
+  "secondary": [],
+  "equipment": "none",
+  "aliases": [
+   "etirement mollets"
+  ]
+ },
+ {
   "id": "wall_ball",
   "title": "Wall Ball",
   "type": "weight_reps",

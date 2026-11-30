@@ -9,6 +9,8 @@ struct ExerciseCardView: View {
     let onReplace: () -> Void
     /// Opens the exercise's progress and records (S19).
     var onShowDetail: () -> Void = {}
+    /// Opens the drag-to-reorder sheet for all exercises.
+    var onReorder: () -> Void = {}
 
     @State private var notes = ""
     @State private var showPlates = false
@@ -55,7 +57,8 @@ struct ExerciseCardView: View {
                     onDelete: { session.deleteSet(set.id) },
                     records: session.liveRecords[set.id] ?? [],
                     showsRPE: showsRPE,
-                    inlineTimer: session.settings.inlineTimer && !session.isEditing)
+                    inlineTimer: session.settings.inlineTimer && !session.isEditing,
+                    onMove: { session.moveSet(set.id, by: $0) })
             }
             Button {
                 session.addSet(to: exercise.id)
@@ -98,6 +101,7 @@ struct ExerciseCardView: View {
             Spacer()
             Menu {
                 Button("Replace exercise", systemImage: "arrow.left.arrow.right", action: onReplace)
+                Button("Reorder exercises", systemImage: "arrow.up.arrow.down", action: onReorder)
                 Button("Move up", systemImage: "arrow.up") { session.moveExercise(exercise.id, by: -1) }
                     .disabled(index == 0)
                 Button("Move down", systemImage: "arrow.down") { session.moveExercise(exercise.id, by: 1) }

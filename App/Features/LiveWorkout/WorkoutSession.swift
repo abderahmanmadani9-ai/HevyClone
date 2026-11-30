@@ -251,6 +251,34 @@ final class WorkoutSession: Identifiable {
         }
     }
 
+    func reorderExercises(_ ids: [String]) {
+        guard let id = bundle?.workout.id else { return }
+        perform {
+            try db.reorderExercises(workoutId: id, ids: ids)
+            reload()
+        }
+    }
+
+    func moveSet(_ setId: String, by offset: Int) {
+        perform {
+            try db.moveSet(setId, by: offset)
+            reload()
+        }
+    }
+
+    /// The running workout has had no ticked set for hours (forgotten in the background).
+    var looksAbandoned: Bool {
+        guard !isEditing, let b = bundle else { return false }
+        return Date().timeIntervalSince(b.lastActivity) > 3 * 3600
+    }
+
+    /// Saves a forgotten workout, ending it at its last ticked set.
+    func finishAtLastActivity() {
+        guard let b = bundle else { return }
+        let end = max(b.lastActivity, b.workout.startTime.addingTimeInterval(60))
+        finish(title: b.workout.title, notes: b.workout.notes, start: b.workout.startTime, end: end)
+    }
+
     func setNotes(_ text: String, for exerciseId: String) {
         updateExercise(exerciseId) { $0.notes = text.isEmpty ? nil : text }
     }

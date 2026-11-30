@@ -84,6 +84,11 @@ struct FinishWorkoutView: View {
         title = w.title
         start = w.startTime
         minutes = max(1, Int((Double(w.elapsedSeconds()) / 60).rounded()))
+        // Forgot to press Finish? Propose ending at the last ticked set.
+        if let b = session.bundle, !session.isEditing, Date().timeIntervalSince(b.lastActivity) > 30 * 60,
+           b.lastActivity > w.startTime {
+            minutes = max(1, Int((b.lastActivity.timeIntervalSince(w.startTime) / 60).rounded()))
+        }
         routineChanged = session.routineDiffers()
     }
 

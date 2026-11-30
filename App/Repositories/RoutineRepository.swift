@@ -40,6 +40,7 @@ struct RoutineDraft: Hashable {
 struct RoutineCard: Identifiable, Hashable {
     let routine: Routine
     let exerciseNames: [String]
+    var lastDone: Date? = nil
     var id: String { routine.id }
 }
 
@@ -67,7 +68,16 @@ extension AppDatabase {
                 .fetchAll(db, keys: Swift.Set(items.map(\.exerciseTemplateId))).map { ($0.id, $0.title) })
             let names = Dictionary(grouping: items, by: \.routineId)
                 .mapValues { $0.compactMap { titles[$0.exerciseTemplateId] } }
-            let cards = routines.map { RoutineCard(routine: $0, exerciseNames: names[$0.id] ?? []) }
+            var lastDone: [String: Date] = [:]
+            for row in try Row.fetchAll(db, sql: """
+                SELECT routine_id, MAX(start_time) AS last FROM workout
+                WHERE is_in_progress = 0 AND routine_id IS NOT NULL GROUP BY routine_id
+                """) {
+                let id: String = row["routine_id"]
+                let date: Date = row["last"]
+                lastDone[id] = date
+            }
+            let cards = routines.map { RoutineCard(routine: $0, exerciseNames: names[$0.id] ?? [], lastDone: lastDone[$0.id]) }
             var sections = [FolderSection(folder: nil, routines: cards.filter { $0.routine.folderId == nil })]
             for f in folders {
                 sections.append(FolderSection(folder: f, routines: cards.filter { $0.routine.folderId == f.id }))

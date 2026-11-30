@@ -22,6 +22,11 @@ struct SetRowView: View {
     var showsRPE: Bool = false
     /// Shows a start/stop button next to the time field.
     var inlineTimer: Bool = false
+    /// Moves the set up (-1) or down (+1).
+    var onMove: (Int) -> Void = { _ in }
+
+    @State private var swipe: CGFloat = 0
+    private let deleteWidth: CGFloat = 80
 
     @State private var timerStart: Date?
     @State private var weightText = ""
@@ -64,6 +69,34 @@ struct SetRowView: View {
                 .fill(set.completed ? Palette.successSubtle : Color.clear)
         )
         .animation(.snappy(duration: 0.2), value: set.completed)
+        .offset(x: swipe)
+        .background(alignment: .trailing) {
+            if swipe < 0 {
+                Button(role: .destructive) {
+                    withAnimation(.snappy) { swipe = 0 }
+                    onDelete()
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(Palette.onDanger)
+                        .frame(width: deleteWidth, height: Layout.setRowHeight)
+                        .background(Palette.danger, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                }
+                .accessibilityLabel("Delete set \(number)")
+            }
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24)
+                .onChanged { g in
+                    guard abs(g.translation.width) > abs(g.translation.height) * 1.5 else { return }
+                    swipe = min(0, max(-deleteWidth * 1.4, g.translation.width + (swipe <= -deleteWidth ? -deleteWidth : 0)))
+                }
+                .onEnded { g in
+                    withAnimation(.snappy) {
+                        swipe = (g.translation.width < -deleteWidth / 2 && abs(g.translation.width) > abs(g.translation.height)) ? -deleteWidth : 0
+                    }
+                })
+        .accessibilityAction(named: "Delete set") { onDelete() }
         .onAppear { syncTexts(from: set, force: true) }
         .onChange(of: set) { _, new in syncTexts(from: new, force: false) }
         .onChange(of: weightText) { _, text in
@@ -157,6 +190,9 @@ struct SetRowView: View {
                     }
                 }
             }
+            Divider()
+            Button("Move up", systemImage: "arrow.up") { onMove(-1) }
+            Button("Move down", systemImage: "arrow.down") { onMove(1) }
             Divider()
             Button(role: .destructive, action: onDelete) {
                 Label("Remove set", systemImage: "trash")
