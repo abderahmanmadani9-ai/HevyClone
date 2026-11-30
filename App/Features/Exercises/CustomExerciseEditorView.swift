@@ -111,7 +111,7 @@ private struct SecondaryMusclePicker: View {
                         Text(m.displayName).foregroundStyle(Palette.text)
                         Spacer()
                         if selection.contains(m) {
-                            Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+                            Image(systemName: "checkmark").foregroundStyle(Palette.accentText)
                         }
                     }
                 }

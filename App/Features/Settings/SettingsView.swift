@@ -30,6 +30,15 @@ struct SettingsView: View {
             }
             .listRowBackground(Palette.surface)
 
+            Section("Language") {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                } label: {
+                    Label("Change the language in iOS Settings", systemImage: "globe")
+                }
+            }
+            .listRowBackground(Palette.surface)
+
             Section("Appearance") {
                 Picker("Theme", selection: binding(\.theme)) {
                     Text("Same as iPhone").tag(ThemeSetting.system)

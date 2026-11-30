@@ -149,7 +149,7 @@ struct ExerciseDetailView: View {
             } else {
                 Chart(points) { p in
                     LineMark(x: .value("Date", p.date), y: .value(current.title, p.value))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .interpolationMethod(.monotone)
                     PointMark(x: .value("Date", p.date), y: .value(current.title, p.value))
                         .foregroundStyle(p.isRecord ? Palette.record : Palette.accent)
@@ -296,14 +296,14 @@ enum Metric: Hashable {
 
     var title: String {
         switch self {
-        case .heaviestWeight: return "Heaviest weight"
-        case .oneRepMax: return "Estimated 1RM"
-        case .bestSetVolume: return "Best set volume"
-        case .sessionVolume: return "Session volume"
-        case .mostReps: return "Most reps"
-        case .sessionReps: return "Total reps"
-        case .bestTime: return "Best time"
-        case .distance: return "Distance"
+        case .heaviestWeight: return String(localized: "Heaviest weight")
+        case .oneRepMax: return String(localized: "Estimated 1RM")
+        case .bestSetVolume: return String(localized: "Best set volume")
+        case .sessionVolume: return String(localized: "Session volume")
+        case .mostReps: return String(localized: "Most reps")
+        case .sessionReps: return String(localized: "Total reps")
+        case .bestTime: return String(localized: "Best time")
+        case .distance: return String(localized: "Distance")
         }
     }
 

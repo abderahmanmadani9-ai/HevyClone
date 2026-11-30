@@ -182,7 +182,9 @@ struct WarmupCalculatorView: View {
                                        format: { Format.number($0) }, parse: Format.parseNumber, onChange: { working = $0 })
                             Text(unit.label).font(TypeScale.label).foregroundStyle(Palette.textMuted)
                         }
-                        Text("Weights are rounded to \(Format.number(rounding)) \(unit.label)\(isBarbell ? ", never under the empty bar" : "").")
+                        Text(isBarbell
+                             ? LocalizedStringKey("Weights are rounded to \(Format.number(rounding)) \(unit.label), never under the empty bar.")
+                             : LocalizedStringKey("Weights are rounded to \(Format.number(rounding)) \(unit.label)."))
                             .font(TypeScale.xs).foregroundStyle(Palette.textMuted)
                     }
                     .card()

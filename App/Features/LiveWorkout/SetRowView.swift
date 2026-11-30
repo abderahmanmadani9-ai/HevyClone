@@ -168,7 +168,7 @@ struct SetRowView: View {
                     .background(Palette.accent, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 } else {
                     Image(systemName: "play.fill")
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                         .frame(width: Layout.setColRpe, height: Layout.fieldHeight)
                 }
             }

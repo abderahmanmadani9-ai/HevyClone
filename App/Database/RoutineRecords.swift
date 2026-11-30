@@ -92,28 +92,28 @@ enum RecordKind: String, Codable, CaseIterable, Hashable, DatabaseValueConvertib
 
     var title: String {
         switch self {
-        case .best1RM: return "Estimated 1RM"
-        case .heaviestWeight: return "Heaviest weight"
-        case .bestSetVolume: return "Best set volume"
-        case .bestSessionVolume: return "Best session volume"
-        case .mostReps: return "Most reps in a set"
-        case .mostSessionReps: return "Most reps in a session"
-        case .longestDuration: return "Longest time"
-        case .longestDistance: return "Longest distance"
-        case .repMax: return "Rep max"
+        case .best1RM: return String(localized: "Estimated 1RM")
+        case .heaviestWeight: return String(localized: "Heaviest weight")
+        case .bestSetVolume: return String(localized: "Best set volume")
+        case .bestSessionVolume: return String(localized: "Best session volume")
+        case .mostReps: return String(localized: "Most reps in a set")
+        case .mostSessionReps: return String(localized: "Most reps in a session")
+        case .longestDuration: return String(localized: "Longest time")
+        case .longestDistance: return String(localized: "Longest distance")
+        case .repMax: return String(localized: "Rep max")
         }
     }
 
     var badge: String {
         switch self {
-        case .best1RM: return "1RM"
-        case .heaviestWeight: return "Heaviest"
-        case .bestSetVolume: return "Set volume"
-        case .bestSessionVolume: return "Volume"
-        case .mostReps, .mostSessionReps: return "Reps"
-        case .longestDuration: return "Time"
-        case .longestDistance: return "Distance"
-        case .repMax: return "Rep max"
+        case .best1RM: return String(localized: "1RM")
+        case .heaviestWeight: return String(localized: "Heaviest")
+        case .bestSetVolume: return String(localized: "Set volume")
+        case .bestSessionVolume: return String(localized: "Volume")
+        case .mostReps, .mostSessionReps: return String(localized: "Reps")
+        case .longestDuration: return String(localized: "Time")
+        case .longestDistance: return String(localized: "Distance")
+        case .repMax: return String(localized: "Rep max")
         }
     }
 }

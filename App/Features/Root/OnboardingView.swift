@@ -15,7 +15,7 @@ struct OnboardingView: View {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Image(systemName: "hammer.fill")
                             .font(.system(size: Layout.emptyIcon))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .accessibilityHidden(true)
                         Text("Welcome to Forge")
                             .font(TypeScale.xl)

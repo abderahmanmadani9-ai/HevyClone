@@ -31,14 +31,14 @@ enum ExerciseType: String, Codable, CaseIterable, Hashable, DatabaseValueConvert
 
     var displayName: String {
         switch self {
-        case .weightReps: return "Weight & reps"
-        case .repsOnly: return "Reps only"
-        case .bodyweightReps: return "Bodyweight reps"
-        case .bodyweightAssistedReps: return "Assisted bodyweight"
-        case .duration: return "Duration"
-        case .weightDuration: return "Weight & duration"
-        case .distanceDuration: return "Distance & duration"
-        case .shortDistanceWeight: return "Weight & distance"
+        case .weightReps: return String(localized: "Weight & reps")
+        case .repsOnly: return String(localized: "Reps only")
+        case .bodyweightReps: return String(localized: "Bodyweight reps")
+        case .bodyweightAssistedReps: return String(localized: "Assisted bodyweight")
+        case .duration: return String(localized: "Duration")
+        case .weightDuration: return String(localized: "Weight & duration")
+        case .distanceDuration: return String(localized: "Distance & duration")
+        case .shortDistanceWeight: return String(localized: "Weight & distance")
         }
     }
 }
@@ -50,10 +50,10 @@ enum SetType: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible 
 
     var menuTitle: String {
         switch self {
-        case .normal: return "Normal set"
-        case .warmup: return "Warm-up set"
-        case .dropset: return "Drop set"
-        case .failure: return "Failure set"
+        case .normal: return String(localized: "Normal set")
+        case .warmup: return String(localized: "Warm-up set")
+        case .dropset: return String(localized: "Drop set")
+        case .failure: return String(localized: "Failure set")
         }
     }
 }
@@ -67,10 +67,26 @@ enum Muscle: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
 
     var displayName: String {
         switch self {
-        case .upperBack: return "Upper back"
-        case .lowerBack: return "Lower back"
-        case .fullBody: return "Full body"
-        default: return rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        case .abdominals: return String(localized: "Abdominals")
+        case .shoulders: return String(localized: "Shoulders")
+        case .biceps: return String(localized: "Biceps")
+        case .triceps: return String(localized: "Triceps")
+        case .forearms: return String(localized: "Forearms")
+        case .quadriceps: return String(localized: "Quadriceps")
+        case .hamstrings: return String(localized: "Hamstrings")
+        case .calves: return String(localized: "Calves")
+        case .glutes: return String(localized: "Glutes")
+        case .abductors: return String(localized: "Abductors")
+        case .adductors: return String(localized: "Adductors")
+        case .lats: return String(localized: "Lats")
+        case .traps: return String(localized: "Traps")
+        case .chest: return String(localized: "Chest")
+        case .cardio: return String(localized: "Cardio")
+        case .neck: return String(localized: "Neck")
+        case .other: return String(localized: "Other")
+        case .upperBack: return String(localized: "Upper back")
+        case .lowerBack: return String(localized: "Lower back")
+        case .fullBody: return String(localized: "Full body")
         }
     }
 }
@@ -82,9 +98,15 @@ enum Equipment: String, Codable, CaseIterable, Hashable, DatabaseValueConvertibl
 
     var displayName: String {
         switch self {
-        case .noEquipment: return "No equipment"
-        case .resistanceBand: return "Resistance band"
-        default: return rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        case .noEquipment: return String(localized: "No equipment")
+        case .resistanceBand: return String(localized: "Resistance band")
+        case .barbell: return String(localized: "Barbell")
+        case .dumbbell: return String(localized: "Dumbbell")
+        case .kettlebell: return String(localized: "Kettlebell")
+        case .machine: return String(localized: "Machine")
+        case .plate: return String(localized: "Plate")
+        case .suspension: return String(localized: "Suspension")
+        case .other: return String(localized: "Other")
         }
     }
 

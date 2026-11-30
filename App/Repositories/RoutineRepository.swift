@@ -53,7 +53,7 @@ struct FolderSection: Identifiable, Hashable {
 
 enum RoutineError: LocalizedError {
     case invalid
-    var errorDescription: String? { "Give the routine a name and at least one exercise." }
+    var errorDescription: String? { String(localized: "Give the routine a name and at least one exercise.") }
 }
 
 extension AppDatabase {

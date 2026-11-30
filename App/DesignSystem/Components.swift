@@ -4,16 +4,55 @@ import UIKit
 // MARK: - Card
 
 struct CardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
     func body(content: Content) -> some View {
         content
             .padding(Layout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                    .strokeBorder(Palette.border, lineWidth: scheme == .dark ? 0.75 : 0))
+            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 8, y: 3)
+    }
+}
+
+/// Cards slide in once, one after another (40 ms apart). Skipped with Reduce Motion.
+struct AppearModifier: ViewModifier {
+    let index: Int
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown || reduceMotion ? 1 : 0)
+            .offset(y: shown || reduceMotion ? 0 : 12)
+            .onAppear {
+                guard !shown else { return }
+                withAnimation(.spring(duration: 0.35).delay(Double(min(index, 10)) * 0.04)) { shown = true }
+            }
+    }
+}
+
+/// A banner card with the accent gradient, for the one thing that matters on a screen.
+struct HeroCard<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .padding(Space.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.75)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+            .foregroundStyle(Palette.onAccent)
     }
 }
 
 extension View {
     func card() -> some View { modifier(CardModifier()) }
+    func appear(_ index: Int) -> some View { modifier(AppearModifier(index: index)) }
 
     /// Screen background used by every root screen.
     func screenBackground() -> some View {
@@ -26,7 +65,8 @@ extension View {
 struct SectionHeader: View {
     let title: String
     var body: some View {
-        Text(title.uppercased())
+        Text(LocalizedStringKey(title))
+            .textCase(.uppercase)
             .font(TypeScale.xs)
             .foregroundStyle(Palette.textMuted)
             .tracking(0.5)
@@ -49,7 +89,7 @@ struct StatTile: View {
                 .foregroundStyle(Palette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(TypeScale.xs)
                 .foregroundStyle(Palette.textMuted)
         }
@@ -136,7 +176,7 @@ struct FilterChip: View {
 
     var body: some View {
         HStack(spacing: Space.xxs) {
-            Text(title)
+            Text(LocalizedStringKey(title))
             if showsClear && isSelected {
                 Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
             } else if !isSelected {
@@ -181,16 +221,16 @@ struct EmptyState: View {
                 .font(.system(size: Layout.emptyIcon, weight: .regular))
                 .foregroundStyle(Palette.textMuted)
                 .accessibilityHidden(true)
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(TypeScale.lg)
                 .foregroundStyle(Palette.text)
                 .multilineTextAlignment(.center)
-            Text(message)
+            Text(LocalizedStringKey(message))
                 .font(TypeScale.sm)
                 .foregroundStyle(Palette.textMuted)
                 .multilineTextAlignment(.center)
             if let actionTitle, let action {
-                Button(actionTitle, action: action)
+                Button(LocalizedStringKey(actionTitle), action: action)
                     .buttonStyle(.app(.primary))
                     .padding(.top, Space.xs)
             }
@@ -210,9 +250,10 @@ struct Toast: View {
     var body: some View {
         HStack(spacing: Space.xs) {
             Image(systemName: symbol).foregroundStyle(tint)
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .font(TypeScale.sm)
                 .foregroundStyle(Palette.text)
+                .lineLimit(2)
         }
         .padding(.horizontal, Space.md)
         .padding(.vertical, Space.sm)

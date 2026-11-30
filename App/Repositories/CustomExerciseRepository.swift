@@ -18,8 +18,8 @@ enum CustomExerciseError: LocalizedError {
     case duplicateName, invalid
     var errorDescription: String? {
         switch self {
-        case .duplicateName: return "You already have a custom exercise with this name."
-        case .invalid: return "Give the exercise a name."
+        case .duplicateName: return String(localized: "You already have a custom exercise with this name.")
+        case .invalid: return String(localized: "Give the exercise a name.")
         }
     }
 }

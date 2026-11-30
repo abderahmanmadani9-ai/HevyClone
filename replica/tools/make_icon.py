@@ -13,11 +13,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT_DIR = os.path.join(ROOT, "App", "Assets.xcassets", "AppIcon.appiconset")
 
-TOP = (20, 122, 112)       # teal, a step lighter than the accent
-BOTTOM = (6, 54, 50)       # deep teal
-ANVIL = (244, 246, 245)
-SHADOW = (4, 38, 35)
-SPARK = (246, 190, 72)
+TOP = (255, 128, 50)       # energy orange
+BOTTOM = (196, 70, 8)      # burnt orange
+ANVIL = (24, 20, 18)
+SHADOW = (150, 52, 6)
+SPARK = (255, 240, 200)
 
 
 def p(points):
@@ -45,7 +45,7 @@ def main():
              (252, 772), (252, 712), (356, 640), (356, 574), (318, 536), (236, 508), (150, 446), (246, 430)]
     d.polygon(p([(x + 10, y + 18) for x, y in anvil]), fill=SHADOW)     # soft drop shadow
     d.polygon(p(anvil), fill=ANVIL)
-    d.rectangle(p([(338, 430), (812, 452)]), fill=(255, 255, 255))      # bright striking face
+    d.rectangle(p([(338, 430), (812, 452)]), fill=(48, 42, 38))         # striking face
 
     d.polygon(p(star(586, 268, 118)), fill=SPARK)                        # the spark
     d.polygon(p(star(724, 196, 46)), fill=SPARK)

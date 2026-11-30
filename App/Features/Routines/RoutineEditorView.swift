@@ -163,7 +163,7 @@ struct RoutineEditorView: View {
             } label: {
                 Label(Format.restLabel(exercise.restSeconds ?? session.settings.defaultRestSeconds), systemImage: "timer")
                     .font(TypeScale.sm)
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
             }
             columnHeader(exercise)
             ForEach(exercise.sets) { set in

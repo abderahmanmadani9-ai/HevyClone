@@ -5,21 +5,9 @@ import Charts
 struct StatisticsView: View {
     @Environment(WorkoutSession.self) private var session
 
-    enum Period: String, CaseIterable {
-        case month = "30 days", quarter = "3 months", year = "Year", all = "All time"
-        var start: Date? {
-            let c = Calendar.current
-            switch self {
-            case .month: return c.date(byAdding: .day, value: -30, to: Date())
-            case .quarter: return c.date(byAdding: .month, value: -3, to: Date())
-            case .year: return c.date(byAdding: .year, value: -1, to: Date())
-            case .all: return nil
-            }
-        }
-    }
-
-    @State private var period: Period = .month
+    @State private var days = 30
     @State private var entries: [StatsEntry] = []
+    @State private var previous: [StatsEntry] = []
     @State private var weekMuscle: Muscle?
 
     struct MuscleBar: Identifiable { let muscle: Muscle; let sets: Double; var id: Muscle { muscle } }
@@ -29,10 +17,7 @@ struct StatisticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.cardGap) {
-                Picker("Period", selection: $period) {
-                    ForEach(Period.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                PeriodPicker(days: $days)
 
                 if entries.isEmpty {
                     EmptyState(symbol: "chart.bar.xaxis", title: "No workouts in this period",
@@ -40,6 +25,7 @@ struct StatisticsView: View {
                         .card()
                 } else {
                     totals
+                    heatmapCard
                     musclesCard
                     weeksCard
                     topExercisesCard
@@ -51,12 +37,40 @@ struct StatisticsView: View {
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
-        .onChange(of: period) { _, _ in load() }
+        .onChange(of: days) { _, _ in load() }
         .onChange(of: session.historyVersion) { _, _ in load() }
     }
 
     private func load() {
-        entries = (try? session.db.statsEntries(since: period.start)) ?? []
+        let now = Date()
+        let start = days == 0 ? nil : now.addingTimeInterval(-Double(days) * 86_400)
+        entries = (try? session.db.statsEntries(since: start)) ?? []
+        if let start {
+            let before = start.addingTimeInterval(-Double(days) * 86_400)
+            previous = ((try? session.db.statsEntries(since: before)) ?? []).filter { $0.date < start }
+        } else {
+            previous = []
+        }
+    }
+
+    /// "+12 %" against the previous period of the same length.
+    private func delta(_ now: Double, _ before: Double) -> String? {
+        guard days != 0, before > 0 else { return nil }
+        let change = (now - before) / before * 100
+        return (change >= 0 ? "+" : "−") + "\(Int(abs(change).rounded())) %"
+    }
+
+    private var heatmapCard: some View {
+        var sets: [Muscle: Double] = [:]
+        for e in entries {
+            sets[e.primary, default: 0] += Double(e.sets)
+            for m in e.secondary where m != e.primary { sets[m, default: 0] += Double(e.sets) / 2 }
+        }
+        return VStack(alignment: .leading, spacing: Space.sm) {
+            HStack { SectionHeader(title: "Muscle heatmap"); ProBadge() }
+            MuscleHeatmap(values: sets).frame(height: 260)
+        }
+        .card()
     }
 
     // MARK: Totals
@@ -66,12 +80,32 @@ struct StatisticsView: View {
         for e in entries { durations[e.workoutId] = e.durationSeconds }
         let volume = entries.reduce(0) { $0 + $1.volumeKg }
         let sets = entries.reduce(0) { $0 + $1.sets }
+        var before: [String: Int] = [:]
+        for e in previous { before[e.workoutId] = e.durationSeconds }
+        let volumeBefore = previous.reduce(0) { $0 + $1.volumeKg }
+        let setsBefore = previous.reduce(0) { $0 + $1.sets }
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Space.sm) {
-            StatTile(value: "\(durations.count)", label: "Workouts", boxed: true)
-            StatTile(value: Format.workoutLength(durations.values.reduce(0, +)), label: "Time training", boxed: true)
-            StatTile(value: Format.volume(volume, unit: session.settings.weightUnit), label: "Volume", boxed: true)
-            StatTile(value: "\(sets)", label: "Sets", boxed: true)
+            tile("\(durations.count)", "Workouts", delta(Double(durations.count), Double(before.count)))
+            tile(Format.workoutLength(durations.values.reduce(0, +)), "Time training",
+                 delta(Double(durations.values.reduce(0, +)), Double(before.values.reduce(0, +))))
+            tile(Format.volume(volume, unit: session.settings.weightUnit), "Volume", delta(volume, volumeBefore))
+            tile("\(sets)", "Sets", delta(Double(sets), Double(setsBefore)))
         }
+    }
+
+    private func tile(_ value: String, _ label: String, _ change: String?) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            StatTile(value: value, label: label)
+            if let change {
+                Text(change)
+                    .font(TypeScale.xs.weight(.semibold))
+                    .foregroundStyle(change.hasPrefix("+") ? Palette.success : Palette.danger)
+                    .accessibilityLabel(String(localized: "\(change) versus the previous period"))
+            }
+        }
+        .padding(Space.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
     }
 
     // MARK: Sets per muscle
@@ -92,7 +126,7 @@ struct StatisticsView: View {
             SectionHeader(title: "Sets per muscle")
             Chart(bars) { bar in
                 BarMark(x: .value("Sets", bar.sets), y: .value("Muscle", bar.muscle.displayName))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.accentText)
                     .annotation(position: .trailing) {
                         Text("\(Format.number(bar.sets, maxDecimals: 1)) · \(Int((bar.sets / max(total, 1) * 100).rounded()))%")
                             .font(TypeScale.xs)
@@ -143,7 +177,7 @@ struct StatisticsView: View {
             } else {
                 Chart(bars) { bar in
                     BarMark(x: .value("Week", bar.week, unit: .weekOfYear), y: .value("Sets", bar.sets))
-                        .foregroundStyle(Palette.accent)
+                        .foregroundStyle(Palette.accentText)
                 }
                 .frame(height: 180)
                 .accessibilityLabel("Sets per week")

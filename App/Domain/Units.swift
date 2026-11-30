@@ -89,7 +89,7 @@ enum Format {
     }
 
     static func restLabel(_ seconds: Int?) -> String {
-        guard let seconds, seconds > 0 else { return "Rest off" }
-        return "Rest \(duration(seconds))"
+        guard let seconds, seconds > 0 else { return String(localized: "Rest off") }
+        return String(localized: "Rest \(duration(seconds))")
     }
 }

@@ -338,10 +338,10 @@ extension AppDatabase {
     /// "Morning workout", "Evening workout"... used when the title is left empty.
     static func defaultTitle(for date: Date, calendar: Calendar = .current) -> String {
         switch calendar.component(.hour, from: date) {
-        case 5..<12: return "Morning workout"
-        case 12..<17: return "Afternoon workout"
-        case 17..<22: return "Evening workout"
-        default: return "Night workout"
+        case 5..<12: return String(localized: "Morning workout")
+        case 12..<17: return String(localized: "Afternoon workout")
+        case 17..<22: return String(localized: "Evening workout")
+        default: return String(localized: "Night workout")
         }
     }
 }

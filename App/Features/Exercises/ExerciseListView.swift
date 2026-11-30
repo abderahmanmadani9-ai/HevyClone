@@ -29,7 +29,7 @@ struct ExerciseListView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.title).font(TypeScale.base).foregroundStyle(Palette.text)
-                            Text(e.isCustom ? "\(e.primaryMuscle.displayName) · custom" : e.primaryMuscle.displayName)
+                            Text(e.isCustom ? String(localized: "\(e.primaryMuscle.displayName) · custom") : e.primaryMuscle.displayName)
                                 .font(TypeScale.sm)
                                 .foregroundStyle(Palette.textMuted)
                         }

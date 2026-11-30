@@ -41,6 +41,25 @@ struct ExerciseCardView: View {
                 .foregroundStyle(Palette.text)
                 .lineLimit(1...4)
             restMenu
+            if let s = session.overloadSuggestion(for: exercise) {
+                Button { session.applySuggestion(s, to: exercise.id) } label: {
+                    HStack(spacing: Space.xs) {
+                        Image(systemName: s.increased ? "arrow.up.circle.fill" : "plus.circle.fill")
+                        Text(s.increased
+                             ? String(localized: "Go heavier: \(Format.weight(s.weightKg, unit: session.settings.weightUnit)) × \(s.reps)")
+                             : String(localized: "Add a rep: \(Format.weight(s.weightKg, unit: session.settings.weightUnit)) × \(s.reps)"))
+                            .font(TypeScale.sm.weight(.semibold))
+                        Spacer()
+                        Text("Fill").font(TypeScale.xs).foregroundStyle(Palette.textMuted)
+                    }
+                    .foregroundStyle(Palette.success)
+                    .padding(.horizontal, Space.sm)
+                    .frame(minHeight: Layout.controlSm)
+                    .background(Palette.successSubtle, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Fills the empty sets with this weight and reps")
+            }
             columnHeader
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { _, set in
                 SetRowView(
@@ -152,7 +171,7 @@ struct ExerciseCardView: View {
         } label: {
             Label(Format.restLabel(exercise.item.restSeconds), systemImage: "timer")
                 .font(TypeScale.sm)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.accentText)
         }
         .accessibilityHint("Choose the rest time after each set")
     }

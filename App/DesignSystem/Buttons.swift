@@ -39,7 +39,7 @@ struct AppButtonStyle: ButtonStyle {
         case .primary: return Palette.onAccent
         case .secondary: return Palette.text
         case .tinted: return Palette.accentText
-        case .ghost: return Palette.accent
+        case .ghost: return Palette.accentText
         case .destructive: return Palette.onDanger
         case .destructiveGhost: return Palette.danger
         }

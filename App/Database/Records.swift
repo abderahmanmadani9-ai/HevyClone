@@ -13,6 +13,10 @@ enum PreviousValuesSource: String, Codable, CaseIterable, Hashable, DatabaseValu
     case sameRoutine = "same_routine"
 }
 
+enum Sex: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
+    case male, female, other
+}
+
 enum SoundVolume: String, Codable, CaseIterable, Hashable, DatabaseValueConvertible {
     case off, low, normal, high
 }
@@ -31,7 +35,7 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
     var distanceUnit: DistanceUnit
     /// Calendar.weekday of the first day of the week (1 = Sunday, 2 = Monday).
     var firstDayOfWeek: Int = 2
-    var theme: ThemeSetting = .system
+    var theme: ThemeSetting = .dark
     var defaultRestSeconds: Int?
     var previousValuesSource: PreviousValuesSource = .any
     var rpeEnabled: Bool = false
@@ -49,6 +53,9 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
     var livePrEnabled: Bool = true
     var soundVolume: SoundVolume = .normal
     var onboardedAt: Date?
+    var heightCm: Double?
+    var birthYear: Int?
+    var sex: Sex?
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
@@ -73,6 +80,9 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
         case livePrEnabled = "live_pr_enabled"
         case soundVolume = "sound_volume"
         case onboardedAt = "onboarded_at"
+        case heightCm = "height_cm"
+        case birthYear = "birth_year"
+        case sex
         case updatedAt = "updated_at"
     }
 
@@ -104,6 +114,10 @@ struct AppSettings: Codable, FetchableRecord, PersistableRecord, Hashable {
                 availablePlatesKg = text
             }
         }
+    }
+
+    var age: Int? {
+        birthYear.map { Calendar.current.component(.year, from: Date()) - $0 }
     }
 
     var calendar: Calendar {
@@ -275,9 +289,9 @@ enum WorkoutError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .alreadyRunning: return "A workout is already running."
-        case .noCompletedSets: return "Tick at least one set before saving."
-        case .notFound: return "That workout no longer exists."
+        case .alreadyRunning: return String(localized: "A workout is already running.")
+        case .noCompletedSets: return String(localized: "Tick at least one set before saving.")
+        case .notFound: return String(localized: "That workout no longer exists.")
         }
     }
 }

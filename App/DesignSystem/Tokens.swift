@@ -13,26 +13,26 @@ private extension UIColor {
 
 /// Colour roles. Views use these, never raw colours.
 enum Palette {
-    static let bg = Color(uiColor: UIColor(light: (0.9529, 0.9569, 0.9647), dark: (0.0510, 0.0549, 0.0667)))  // #f3f4f6 / #0d0e11
-    static let surface = Color(uiColor: UIColor(light: (1.0000, 1.0000, 1.0000), dark: (0.0980, 0.1059, 0.1216)))  // #ffffff / #191b1f
-    static let surface2 = Color(uiColor: UIColor(light: (0.9255, 0.9333, 0.9451), dark: (0.1451, 0.1569, 0.1765)))  // #eceef1 / #25282d
-    static let border = Color(uiColor: UIColor(light: (0.8824, 0.8941, 0.9098), dark: (0.1765, 0.1922, 0.2157)))  // #e1e4e8 / #2d3137
-    static let borderInput = Color(uiColor: UIColor(light: (0.4706, 0.5020, 0.5412), dark: (0.4510, 0.4824, 0.5255)))  // #78808a / #737b86
-    static let text = Color(uiColor: UIColor(light: (0.0667, 0.0784, 0.0941), dark: (0.9490, 0.9529, 0.9608)))  // #111418 / #f2f3f5
-    static let textMuted = Color(uiColor: UIColor(light: (0.3490, 0.3804, 0.4235), dark: (0.6353, 0.6627, 0.7059)))  // #59616c / #a2a9b4
-    static let accent = Color(uiColor: UIColor(light: (0.0588, 0.4627, 0.4314), dark: (0.1725, 0.7882, 0.7059)))  // #0f766e / #2cc9b4
-    static let onAccent = Color(uiColor: UIColor(light: (1.0000, 1.0000, 1.0000), dark: (0.0157, 0.1294, 0.1137)))  // #ffffff / #04211d
-    static let accentSubtle = Color(uiColor: UIColor(light: (0.8667, 0.9451, 0.9333), dark: (0.0627, 0.1882, 0.1725)))  // #ddf1ee / #10302c
-    static let accentText = Color(uiColor: UIColor(light: (0.0431, 0.3686, 0.3412), dark: (0.3725, 0.8627, 0.7922)))  // #0b5e57 / #5fdcca
-    static let success = Color(uiColor: UIColor(light: (0.0902, 0.5020, 0.2392), dark: (0.2902, 0.8275, 0.4863)))  // #17803d / #4ad37c
-    static let successSubtle = Color(uiColor: UIColor(light: (0.8902, 0.9608, 0.9098), dark: (0.0667, 0.1569, 0.1020)))  // #e3f5e8 / #11281a
+    static let bg = Color(uiColor: UIColor(light: (0.9569, 0.9569, 0.9608), dark: (0.0000, 0.0000, 0.0000)))  // #f4f4f5 / #000000
+    static let surface = Color(uiColor: UIColor(light: (1.0000, 1.0000, 1.0000), dark: (0.0667, 0.0667, 0.0745)))  // #ffffff / #111113
+    static let surface2 = Color(uiColor: UIColor(light: (0.9255, 0.9255, 0.9373), dark: (0.1137, 0.1137, 0.1294)))  // #ececef / #1d1d21
+    static let border = Color(uiColor: UIColor(light: (0.8863, 0.8863, 0.9020), dark: (0.1686, 0.1686, 0.1882)))  // #e2e2e6 / #2b2b30
+    static let borderInput = Color(uiColor: UIColor(light: (0.4667, 0.4667, 0.4980), dark: (0.4784, 0.4784, 0.5176)))  // #77777f / #7a7a84
+    static let text = Color(uiColor: UIColor(light: (0.0745, 0.0745, 0.0863), dark: (1.0000, 1.0000, 1.0000)))  // #131316 / #ffffff
+    static let textMuted = Color(uiColor: UIColor(light: (0.3529, 0.3529, 0.3961), dark: (0.6627, 0.6627, 0.7059)))  // #5a5a65 / #a9a9b4
+    static let accent = Color(uiColor: UIColor(light: (0.9098, 0.3765, 0.0588), dark: (1.0000, 0.4784, 0.1804)))  // #e8600f / #ff7a2e
+    static let onAccent = Color(uiColor: UIColor(light: (0.1059, 0.0431, 0.0078), dark: (0.1059, 0.0431, 0.0078)))  // #1b0b02 / #1b0b02
+    static let accentSubtle = Color(uiColor: UIColor(light: (1.0000, 0.9137, 0.8627), dark: (0.2039, 0.0902, 0.0235)))  // #ffe9dc / #341706
+    static let accentText = Color(uiColor: UIColor(light: (0.6588, 0.2588, 0.0392), dark: (1.0000, 0.6157, 0.3804)))  // #a8420a / #ff9d61
+    static let success = Color(uiColor: UIColor(light: (0.0824, 0.5020, 0.2392), dark: (0.2902, 0.8706, 0.5020)))  // #15803d / #4ade80
+    static let successSubtle = Color(uiColor: UIColor(light: (0.8941, 0.9647, 0.9137), dark: (0.0510, 0.1412, 0.0863)))  // #e4f6e9 / #0d2416
     static let danger = Color(uiColor: UIColor(light: (0.7686, 0.1686, 0.1686), dark: (0.9569, 0.4471, 0.4471)))  // #c42b2b / #f47272
     static let onDanger = Color(uiColor: UIColor(light: (1.0000, 1.0000, 1.0000), dark: (0.1647, 0.0235, 0.0235)))  // #ffffff / #2a0606
     static let warning = Color(uiColor: UIColor(light: (0.6392, 0.3216, 0.0314), dark: (0.9608, 0.7216, 0.2392)))  // #a35208 / #f5b83d
     static let info = Color(uiColor: UIColor(light: (0.4157, 0.1843, 0.8157), dark: (0.6941, 0.5922, 0.9843)))  // #6a2fd0 / #b197fb
-    static let record = Color(uiColor: UIColor(light: (0.5804, 0.3843, 0.0000), dark: (0.9647, 0.7882, 0.2706)))  // #946200 / #f6c945
-    static let recordSubtle = Color(uiColor: UIColor(light: (0.9922, 0.9529, 0.8431), dark: (0.1804, 0.1451, 0.0353)))  // #fdf3d7 / #2e2509
-    static let superset1 = Color(uiColor: UIColor(light: (0.7608, 0.2549, 0.0471), dark: (0.9843, 0.5412, 0.2980)))  // #c2410c / #fb8a4c
+    static let record = Color(uiColor: UIColor(light: (0.5608, 0.3608, 0.0000), dark: (0.9647, 0.7882, 0.2706)))  // #8f5c00 / #f6c945
+    static let recordSubtle = Color(uiColor: UIColor(light: (0.9922, 0.9529, 0.8431), dark: (0.1647, 0.1294, 0.0275)))  // #fdf3d7 / #2a2107
+    static let superset1 = Color(uiColor: UIColor(light: (0.0588, 0.4627, 0.4314), dark: (0.1765, 0.8314, 0.7490)))  // #0f766e / #2dd4bf
     static let superset2 = Color(uiColor: UIColor(light: (0.4863, 0.2275, 0.9294), dark: (0.7020, 0.5804, 0.9843)))  // #7c3aed / #b394fb
     static let superset3 = Color(uiColor: UIColor(light: (0.0118, 0.4118, 0.6314), dark: (0.3569, 0.7216, 0.9412)))  // #0369a1 / #5bb8f0
     static let superset4 = Color(uiColor: UIColor(light: (0.7451, 0.0941, 0.3647), dark: (0.9569, 0.4471, 0.7137)))  // #be185d / #f472b6
@@ -90,10 +90,10 @@ enum TypeScale {
     static let base = Font.system(.body, design: .default, weight: .regular)
     static let label = Font.system(.headline, design: .default, weight: .semibold)
     static let lg = Font.system(.title3, design: .default, weight: .semibold)
-    static let xl = Font.system(.title, design: .default, weight: .bold)
-    static let display = Font.system(.largeTitle, design: .default, weight: .bold)
-    static let timer = Font.system(size: 56, weight: .bold, design: .rounded).monospacedDigit()
+    static let xl = Font.system(.title, design: .default, weight: .bold).width(.condensed)
+    static let display = Font.system(.largeTitle, design: .default, weight: .bold).width(.condensed)
+    static let timer = Font.system(size: 56, weight: .bold, design: .default).width(.condensed).monospacedDigit()
+    static let stat = Font.system(.title3, design: .default, weight: .bold).width(.condensed).monospacedDigit()
     /// Numbers in set rows: same size as body, digits do not jump while typing.
     static let numeric = Font.system(.body, design: .default, weight: .medium).monospacedDigit()
-    static let stat = Font.system(.title3, design: .rounded, weight: .bold).monospacedDigit()
 }

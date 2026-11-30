@@ -74,14 +74,16 @@ def swift(tokens):
             continue
         style = v["ios"].split(",")[0]
         w = weights[v["weight"]]
+        width = ".width(.condensed)" if v.get("width") == "condensed" else ""
         if style == "custom":
-            out.append("    static let %s = Font.system(size: %d, weight: %s, design: .rounded).monospacedDigit()"
-                       % (k, v["size"], w))
+            out.append("    static let %s = Font.system(size: %d, weight: %s, design: .default)%s.monospacedDigit()"
+                       % (k, v["size"], w, width))
+        elif k == "stat":
+            out.append("    static let stat = Font.system(.%s, design: .default, weight: %s)%s.monospacedDigit()" % (style, w, width))
         else:
-            out.append("    static let %s = Font.system(.%s, design: .default, weight: %s)" % (k, style, w))
+            out.append("    static let %s = Font.system(.%s, design: .default, weight: %s)%s" % (k, style, w, width))
     out.append("    /// Numbers in set rows: same size as body, digits do not jump while typing.")
     out.append("    static let numeric = Font.system(.body, design: .default, weight: .medium).monospacedDigit()")
-    out.append("    static let stat = Font.system(.title3, design: .rounded, weight: .bold).monospacedDigit()")
     out += ["}", ""]
     return "\n".join(out)
 

@@ -26,6 +26,15 @@ final class AppDatabase {
         migrator.registerMigration("v2-app-meta") { db in
             try db.execute(sql: "CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         }
+        migrator.registerMigration("v3-profile-dark") { db in
+            // Profile for BMI and relative strength; the app now defaults to its black theme.
+            try db.execute(sql: """
+                ALTER TABLE settings ADD COLUMN height_cm REAL CHECK (height_cm IS NULL OR height_cm BETWEEN 50 AND 260);
+                ALTER TABLE settings ADD COLUMN birth_year INTEGER CHECK (birth_year IS NULL OR birth_year BETWEEN 1900 AND 2100);
+                ALTER TABLE settings ADD COLUMN sex TEXT CHECK (sex IS NULL OR sex IN ('male','female','other'));
+                UPDATE settings SET theme = 'dark' WHERE theme = 'system';
+                """)
+        }
         return migrator
     }
 

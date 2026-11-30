@@ -279,6 +279,31 @@ final class WorkoutSession: Identifiable {
         finish(title: b.workout.title, notes: b.workout.notes, start: b.workout.startTime, end: end)
     }
 
+    /// Next-step suggestion from last time (double progression). Uses the routine's rep range when there is one.
+    func overloadSuggestion(for exercise: WorkoutExerciseBundle) -> Overload.Suggestion? {
+        guard !isEditing, !exercise.previous.isEmpty else { return nil }
+        var range = Overload.defaultRange
+        if let rid = bundle?.workout.routineId, let draft = try? db.routineDraft(id: rid),
+           let planned = draft.exercises.first(where: { $0.template.id == exercise.template.id }), planned.usesRepRange,
+           let low = planned.sets.compactMap(\.repLow).min(), let high = planned.sets.compactMap(\.repHigh).max(), high >= low {
+            range = low...high
+        }
+        return Overload.suggest(lastSession: exercise.previous, type: exercise.template.type,
+                                primary: exercise.template.primaryMuscle, equipment: exercise.template.equipment,
+                                range: range, unit: settings.weightUnit)
+    }
+
+    /// Fills the empty working sets with the suggestion.
+    func applySuggestion(_ s: Overload.Suggestion, to exerciseId: String) {
+        guard let e = exercise(exerciseId) else { return }
+        for set in e.sets where set.type != .warmup && !set.completed && set.weightKg == nil && set.reps == nil {
+            var copy = set
+            copy.weightKg = s.weightKg
+            copy.reps = s.reps
+            updateSet(copy)
+        }
+    }
+
     func setNotes(_ text: String, for exerciseId: String) {
         updateExercise(exerciseId) { $0.notes = text.isEmpty ? nil : text }
     }
@@ -419,7 +444,7 @@ final class WorkoutSession: Identifiable {
         liveRecords[setId] = kinds.isEmpty ? nil : kinds
         if !kinds.isEmpty && Set(kinds) != Set(had) {
             Haptics.record()
-            banner = "New record · \(exercise.template.title) · \(kinds.map(\.badge).joined(separator: ", "))"
+            banner = String(localized: "New record · \(exercise.template.title) · \(kinds.map(\.badge).joined(separator: ", "))")
         }
     }
 
@@ -541,8 +566,8 @@ enum RestNotifications {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Rest is over"
-            content.body = exerciseTitle.isEmpty ? "Time for your next set." : "Next set: \(exerciseTitle)"
+            content.title = String(localized: "Rest is over")
+            content.body = exerciseTitle.isEmpty ? String(localized: "Time for your next set.") : String(localized: "Next set: \(exerciseTitle)")
             content.sound = .default
             let remaining = max(1, date.timeIntervalSinceNow)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: remaining, repeats: false)

@@ -110,7 +110,7 @@ struct ActiveWorkoutBar: ViewModifier {
                 } label: {
                     HStack(spacing: Space.sm) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(bundle.workout.title.isEmpty ? "Workout in progress" : bundle.workout.title)
+                            Text(bundle.workout.title.isEmpty ? String(localized: "Workout in progress") : bundle.workout.title)
                                 .font(TypeScale.label)
                                 .foregroundStyle(Palette.text)
                             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -123,7 +123,7 @@ struct ActiveWorkoutBar: ViewModifier {
                         if session.restEndsAt != nil {
                             Label("Resting", systemImage: "timer")
                                 .font(TypeScale.sm)
-                                .foregroundStyle(Palette.accent)
+                                .foregroundStyle(Palette.accentText)
                         }
                         Image(systemName: "chevron.up")
                             .foregroundStyle(Palette.textMuted)

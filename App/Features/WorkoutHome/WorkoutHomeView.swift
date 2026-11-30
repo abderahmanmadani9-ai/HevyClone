@@ -17,6 +17,8 @@ struct WorkoutHomeView: View {
     @State private var folderPrompt: FolderPrompt?
     @State private var folderName = ""
     @State private var loadError: String?
+    @State private var streak = 0
+    @State private var thisWeek = 0
 
     enum PendingStart: Identifiable {
         case empty, routine(String)
@@ -33,13 +35,34 @@ struct WorkoutHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.cardGap) {
-                SectionHeader(title: "Quick start")
-                Button {
-                    begin(.empty)
-                } label: {
-                    Label("Start an empty workout", systemImage: "plus")
+                HeroCard {
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        HStack(alignment: .firstTextBaseline) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text("\(thisWeek)").font(TypeScale.display)
+                                Text(thisWeek == 1 ? LocalizedStringKey("workout this week") : LocalizedStringKey("workouts this week"))
+                                    .font(TypeScale.sm.weight(.semibold))
+                            }
+                            Spacer()
+                            if streak > 0 {
+                                Label("\(streak)", systemImage: "flame.fill")
+                                    .font(TypeScale.lg)
+                                    .accessibilityLabel(String(localized: "\(streak) weeks in a row"))
+                            }
+                        }
+                        Button {
+                            begin(.empty)
+                        } label: {
+                            Label("Start an empty workout", systemImage: "plus")
+                                .font(TypeScale.label)
+                                .foregroundStyle(Palette.accent)
+                                .frame(maxWidth: .infinity, minHeight: Layout.controlLg)
+                                .background(Color.black, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .buttonStyle(.app(.primary, size: .lg, fullWidth: true))
+                .appear(0)
 
                 if let bundle = session.bundle {
                     runningCard(bundle)
@@ -53,7 +76,7 @@ struct WorkoutHomeView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(TypeScale.lg)
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.accentText)
                             .frame(width: Layout.tapTargetMin, height: Layout.tapTargetMin)
                     }
                     .accessibilityLabel("New routine or folder")
@@ -243,6 +266,9 @@ struct WorkoutHomeView: View {
     // MARK: Actions
 
     private func load() {
+        let dates = ((try? session.db.calendarEntries()) ?? []).map(\.start)
+        streak = Streak.weeks(dates, calendar: session.settings.calendar)
+        thisWeek = dates.filter { session.settings.calendar.isDate($0, equalTo: Date(), toGranularity: .weekOfYear) }.count
         do {
             sections = try session.db.routineSections()
             loadError = nil

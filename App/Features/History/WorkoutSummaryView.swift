@@ -17,7 +17,7 @@ struct WorkoutSummaryView: View {
                                 .font(.system(size: Layout.emptyIcon * 1.4))
                                 .foregroundStyle(summary.records.isEmpty ? Palette.accent : Palette.record)
                                 .accessibilityHidden(true)
-                            Text(summary.ordinal == 1 ? "Your first workout is in" : "Workout number \(summary.ordinal)")
+                            Text(summary.ordinal == 1 ? String(localized: "Your first workout is in") : String(localized: "Workout number \(summary.ordinal)"))
                                 .font(TypeScale.xl)
                                 .foregroundStyle(Palette.text)
                                 .multilineTextAlignment(.center)
@@ -48,7 +48,7 @@ struct WorkoutSummaryView: View {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(r.exercise).font(TypeScale.base).foregroundStyle(Palette.text)
-                                            Text(r.kind == .repMax ? "Best \(r.reps)-rep weight" : r.kind.title)
+                                            Text(r.kind == .repMax ? String(localized: "Best \(r.reps)-rep weight") : r.kind.title)
                                                 .font(TypeScale.xs).foregroundStyle(Palette.textMuted)
                                         }
                                         Spacer()
@@ -63,6 +63,8 @@ struct WorkoutSummaryView: View {
                         if !summary.muscles.isEmpty {
                             VStack(alignment: .leading, spacing: Space.sm) {
                                 SectionHeader(title: "Muscles worked")
+                                MuscleHeatmap(values: Dictionary(uniqueKeysWithValues: summary.muscles.map { ($0.muscle, $0.sets) }))
+                                    .frame(height: 240)
                                 let top = summary.muscles.first?.sets ?? 1
                                 ForEach(summary.muscles.prefix(6), id: \.muscle) { m in
                                     HStack {
