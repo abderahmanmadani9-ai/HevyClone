@@ -1,11 +1,14 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// S22: units, appearance, workout behaviour and data export.
 struct SettingsView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var exportURL: ExportFile?
     @State private var exportError: String?
+    @State private var importing = false
+    @State private var importResult: String?
 
     struct ExportFile: Identifiable { let id = UUID(); let url: URL }
 
@@ -94,10 +97,15 @@ struct SettingsView: View {
                 } label: {
                     Label("Export workouts (CSV)", systemImage: "square.and.arrow.up")
                 }
+                Button {
+                    importing = true
+                } label: {
+                    Label("Import workouts (CSV)", systemImage: "square.and.arrow.down")
+                }
             } header: {
                 Text("Your data")
             } footer: {
-                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then.")
+                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted.")
             }
             .listRowBackground(Palette.surface)
         }
@@ -106,6 +114,27 @@ struct SettingsView: View {
         .tint(Palette.accent)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText, .text, .data]) { result in
+            do {
+                let url = try result.get()
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                let data = try Data(contentsOf: url)
+                guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
+                    throw ImportError.unreadable
+                }
+                let s = try session.db.importCSV(text)
+                session.noteHistoryChanged()
+                importResult = String(localized: "Imported \(s.workoutsImported) workouts and \(s.setsImported) sets. Skipped \(s.workoutsSkipped) already in the app. New exercises: \(s.exercisesCreated).")
+            } catch {
+                importResult = error.localizedDescription
+            }
+        }
+        .alert("Import", isPresented: Binding(get: { importResult != nil }, set: { if !$0 { importResult = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importResult ?? "")
+        }
         .sheet(item: $exportURL) { file in
             ActivityView(items: [file.url])
         }

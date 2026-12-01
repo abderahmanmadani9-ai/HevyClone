@@ -167,6 +167,9 @@
 "History couldn't load" = "Impossible de charger l’historique";
 "How did it go?" = "Comment ça s’est passé ?";
 "If you've logged it, it is hidden from the library but stays in your history." = "Si tu l’as déjà utilisé, il est masqué de la bibliothèque mais reste dans ton historique.";
+"Import" = "Import";
+"Import workouts (CSV)" = "Importer des séances (CSV)";
+"Imported %lld workouts and %lld sets. Skipped %lld already in the app. New exercises: %lld." = "%lld séances et %lld séries importées. %lld déjà présentes ignorées. Nouveaux exercices : %lld.";
 "In progress" = "En cours";
 "Insert" = "Insérer";
 "It may have been deleted." = "Elle a peut-être été supprimée.";
@@ -260,6 +263,7 @@
 "Obese" = "Obésité";
 "Off" = "Désactivé";
 "One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then." = "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps.";
+"One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted." = "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps. L’import lit un export CSV de Forge ou de Hevy ; les séances déjà présentes sont ignorées, rien n’est supprimé.";
 "Only my custom exercises" = "Seulement mes exercices perso";
 "Options for %@" = "Options pour %@";
 "Options for folder %@" = "Options du dossier %@";
@@ -382,9 +386,12 @@
 "That workout no longer exists." = "Cette séance n’existe plus.";
 "That's less than the bar (%@ %@)." = "C’est moins que la barre (%@ %@).";
 "The default rest applies to exercises whose rest you haven't set by hand. The sound plays when the app is open; a notification alerts you when it's in the background." = "Le repos par défaut s’applique aux exercices dont tu n’as pas réglé le repos. Le son joue quand l’app est ouverte ; une notification te prévient en arrière-plan.";
+"The file couldn't be read." = "Impossible de lire le fichier.";
+"The file has no sets in it." = "Le fichier ne contient aucune série.";
 "The workout goes back to how it was." = "La séance revient à son état d’avant.";
 "Theme" = "Thème";
 "Thigh" = "Cuisse";
+"This CSV isn't a workout export Forge knows." = "Ce CSV n’est pas un export de séances reconnu par Forge.";
 "This can't be undone." = "C’est définitif.";
 "This can't be undone. Records are recalculated without it." = "C’est définitif. Les records sont recalculés sans elle.";
 "This month" = "Ce mois-ci";
