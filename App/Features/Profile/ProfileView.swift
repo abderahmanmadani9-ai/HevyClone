@@ -7,6 +7,7 @@ struct ProfileView: View {
     @State private var streak = 0
     @State private var bodyWeight: Double?
     @State private var lifts: [LiftStrength] = []
+    @State private var showPlates = false
 
     private var unit: WeightUnit { session.settings.weightUnit }
 
@@ -17,7 +18,7 @@ struct ProfileView: View {
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(streak)").font(TypeScale.display)
-                            Text(streak == 1 ? LocalizedStringKey("week in a row") : LocalizedStringKey("weeks in a row")).font(TypeScale.sm.weight(.semibold))
+                            Text(streak == 1 ? LocalizedStringKey("day streak") : LocalizedStringKey("days streak")).font(TypeScale.sm.weight(.semibold))
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
@@ -33,10 +34,24 @@ struct ProfileView: View {
 
                 VStack(spacing: 0) {
                     link("Statistics", "chart.bar.xaxis") { StatisticsView() }
-                    link("Recovery", "bolt.heart", pro: true) { RecoveryView() }
-                    link("Body weight and measurements", "figure.arms.open", pro: true) { BodyView() }
+                    link("Recovery", "bolt.heart") { RecoveryView() }
+                    link("Health Log", "figure.arms.open") { BodyView() }
                     link("Exercises and records", "trophy") { ExerciseListView() }
                     link("Calendar", "calendar") { CalendarView() }
+                    Button { showPlates = true } label: {
+                        HStack(spacing: Space.sm) {
+                            Image(systemName: "circle.grid.2x1")
+                                .font(TypeScale.base)
+                                .foregroundStyle(Palette.accentText)
+                                .frame(width: 28)
+                                .accessibilityHidden(true)
+                            Text("Plate calculator").font(TypeScale.base).foregroundStyle(Palette.text)
+                            Spacer()
+                        }
+                        .frame(minHeight: Layout.tapTargetMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 .card()
                 .appear(3)
@@ -61,11 +76,14 @@ struct ProfileView: View {
         .activeWorkoutBar()
         .onAppear(perform: load)
         .onChange(of: session.historyVersion) { _, _ in load() }
+        .sheet(isPresented: $showPlates) {
+            PlateCalculatorView(startKg: nil).environment(session)
+        }
     }
 
     private func load() {
         workoutCount = (try? session.db.finishedWorkoutCount()) ?? 0
-        streak = Streak.weeks(((try? session.db.calendarEntries()) ?? []).map(\.start), calendar: session.settings.calendar)
+        streak = DailyStreak.current(((try? session.db.calendarEntries()) ?? []).map(\.start), calendar: session.settings.calendar)
         bodyWeight = try? session.db.latestBodyWeightKg()
         lifts = (try? session.db.topLifts()) ?? []
     }
@@ -100,7 +118,7 @@ struct ProfileView: View {
 
     private var strengthCard: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            HStack { SectionHeader(title: "Relative strength"); ProBadge() }
+            SectionHeader(title: "Relative strength")
             ForEach(lifts) { lift in
                 HStack {
                     Text(lift.title).font(TypeScale.base).foregroundStyle(Palette.text).lineLimit(1)
@@ -122,7 +140,7 @@ struct ProfileView: View {
         .card()
     }
 
-    private func link<Destination: View>(_ title: LocalizedStringKey, _ symbol: String, pro: Bool = false,
+    private func link<Destination: View>(_ title: LocalizedStringKey, _ symbol: String,
                                          @ViewBuilder destination: @escaping () -> Destination) -> some View {
         NavigationLink {
             destination()
@@ -134,7 +152,6 @@ struct ProfileView: View {
                     .frame(width: 28)
                     .accessibilityHidden(true)
                 Text(title).font(TypeScale.base).foregroundStyle(Palette.text)
-                if pro { ProBadge() }
                 Spacer()
                 Image(systemName: "chevron.right").font(TypeScale.xs).foregroundStyle(Palette.textMuted)
             }

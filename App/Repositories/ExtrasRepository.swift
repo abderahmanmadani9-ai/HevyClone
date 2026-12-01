@@ -237,11 +237,13 @@ extension AppDatabase {
 
 extension AppDatabase {
     /// Writes every logged set of every finished workout to a CSV file and returns its URL.
-    func exportCSV(settings: AppSettings) throws -> URL {
+    /// One row per completed set, in Forge's own format (default), or laid out like a Hevy or a
+    /// Strong export so other apps (and this one) can read it back.
+    func exportCSV(settings: AppSettings, format: CSVExportFormat = .forge) throws -> URL {
         let rows = try writer.read { db in
             try Row.fetchAll(db, sql: """
                 SELECT w.title AS workout, w.start_time, w.end_time, w.description AS workout_notes,
-                       t.title AS exercise, e.notes AS exercise_notes, s.position, s.type,
+                       t.title AS exercise, e.notes AS exercise_notes, e.superset_group, s.position, s.type,
                        s.weight_kg, s.reps, s.distance_m, s.duration_s, s.rpe
                 FROM workout w
                 JOIN workout_exercise e ON e.workout_id = w.id
@@ -251,34 +253,129 @@ extension AppDatabase {
                 ORDER BY w.start_time, e.position, s.position
                 """)
         }
-        let iso = ISO8601DateFormatter()
-        iso.formatOptions = [.withInternetDateTime]
-        iso.timeZone = .current
         let unit = settings.weightUnit
-        var lines = [CSV.line(["workout", "start", "end", "exercise", "set", "set_type", "weight_\(unit.label)",
+        let distance = settings.distanceUnit
+        var lines: [String]
+        switch format {
+        case .forge:
+            let iso = ISO8601DateFormatter()
+            iso.formatOptions = [.withInternetDateTime]
+            iso.timeZone = .current
+            lines = [CSV.line(["workout", "start", "end", "exercise", "set", "set_type", "weight_\(unit.label)",
                                "reps", "distance_m", "duration_s", "rpe", "exercise_notes", "workout_notes"])]
-        for row in rows {
-            let start: Date = row["start_time"]
-            let end: Date? = row["end_time"]
-            let weight: Double? = row["weight_kg"]
-            let reps: Int? = row["reps"]
-            let distance: Double? = row["distance_m"]
-            let duration: Int? = row["duration_s"]
-            let rpe: Double? = row["rpe"]
-            let position: Int = row["position"]
-            lines.append(CSV.line([
-                row["workout"], iso.string(from: start), end.map { iso.string(from: $0) } ?? "",
-                row["exercise"], String(position + 1), row["type"],
-                weight.map { String(format: "%.2f", unit.fromKg($0)) } ?? "",
-                reps.map { String($0) } ?? "", distance.map { String(format: "%.0f", $0) } ?? "",
-                duration.map { String($0) } ?? "", rpe.map { String($0) } ?? "",
-                (row["exercise_notes"] as String?) ?? "", (row["workout_notes"] as String?) ?? "",
-            ]))
+            for row in rows {
+                let start: Date = row["start_time"]
+                let end: Date? = row["end_time"]
+                let weight: Double? = row["weight_kg"]
+                let reps: Int? = row["reps"]
+                let dist: Double? = row["distance_m"]
+                let duration: Int? = row["duration_s"]
+                let rpe: Double? = row["rpe"]
+                let position: Int = row["position"]
+                lines.append(CSV.line([
+                    row["workout"], iso.string(from: start), end.map { iso.string(from: $0) } ?? "",
+                    row["exercise"], String(position + 1), row["type"],
+                    weight.map { String(format: "%.2f", unit.fromKg($0)) } ?? "",
+                    reps.map { String($0) } ?? "", dist.map { String(format: "%.0f", $0) } ?? "",
+                    duration.map { String($0) } ?? "", rpe.map { String($0) } ?? "",
+                    (row["exercise_notes"] as String?) ?? "", (row["workout_notes"] as String?) ?? "",
+                ]))
+            }
+        case .hevy:
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "d MMM yyyy, HH:mm"
+            let weightColumn = unit == .kg ? "weight_kg" : "weight_lbs"
+            let distanceColumn = distance == .km ? "distance_km" : "distance_miles"
+            lines = [CSV.line(["title", "start_time", "end_time", "description", "exercise_title", "superset_id",
+                               "exercise_notes", "set_index", "set_type", weightColumn, "reps", distanceColumn,
+                               "duration_seconds", "rpe"])]
+            for row in rows {
+                let start: Date = row["start_time"]
+                let end: Date? = row["end_time"]
+                let weight: Double? = row["weight_kg"]
+                let reps: Int? = row["reps"]
+                let dist: Double? = row["distance_m"]
+                let duration: Int? = row["duration_s"]
+                let rpe: Double? = row["rpe"]
+                let superset: Int? = row["superset_group"]
+                let position: Int = row["position"]
+                lines.append(CSV.line([
+                    row["workout"], f.string(from: start), end.map { f.string(from: $0) } ?? "",
+                    (row["workout_notes"] as String?) ?? "", row["exercise"], superset.map { String($0) } ?? "",
+                    (row["exercise_notes"] as String?) ?? "", String(position), row["type"],
+                    weight.map { String(format: "%.2f", unit.fromKg($0)) } ?? "",
+                    reps.map { String($0) } ?? "",
+                    dist.map { String(format: "%.3f", distance.fromMetres($0)) } ?? "",
+                    duration.map { String($0) } ?? "", rpe.map { String($0) } ?? "",
+                ]))
+            }
+        case .strong:
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+            // "Weight" is kg like Strong's metric export; pounds get a labelled column so imports convert back.
+            lines = [CSV.line(["Date", "Workout Name", "Duration", "Exercise Name", "Set Order",
+                               unit == .kg ? "Weight" : "Weight (lbs)", "Reps",
+                               "Distance", "Seconds", "Notes", "Workout Notes", "RPE"])]
+            var workingNumber: [String: Int] = [:]
+            for row in rows {
+                let start: Date = row["start_time"]
+                let end: Date? = row["end_time"]
+                let weight: Double? = row["weight_kg"]
+                let reps: Int? = row["reps"]
+                let dist: Double? = row["distance_m"]
+                let duration: Int? = row["duration_s"]
+                let rpe: Double? = row["rpe"]
+                let type: String = row["type"]
+                let exercise: String = row["exercise"]
+                let key = "\(start.timeIntervalSince1970)|\(exercise)"
+                let order: String
+                switch type {
+                case "warmup": order = "W"
+                case "dropset": order = "D"
+                case "failure": order = "F"
+                default:
+                    workingNumber[key, default: 0] += 1
+                    order = String(workingNumber[key] ?? 1)
+                }
+                let minutes = max(0, Int((end ?? start).timeIntervalSince(start) / 60))
+                lines.append(CSV.line([
+                    f.string(from: start), row["workout"], "\(minutes / 60)h \(minutes % 60)m", exercise, order,
+                    weight.map { String(format: "%.2f", unit.fromKg($0)) } ?? "",
+                    reps.map { String($0) } ?? "",
+                    dist.map { String(format: "%.3f", $0 / 1000) } ?? "",
+                    duration.map { String($0) } ?? "",
+                    (row["exercise_notes"] as String?) ?? "", (row["workout_notes"] as String?) ?? "",
+                    rpe.map { String($0) } ?? "",
+                ]))
+            }
         }
         let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("forge-workouts-\(day).csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("forge-\(format.fileTag)-\(day).csv")
         try lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
         return url
+    }
+}
+
+/// Layout of an exported CSV.
+enum CSVExportFormat: CaseIterable, Hashable {
+    case forge, hevy, strong
+
+    var title: String {
+        switch self {
+        case .forge: return String(localized: "Forge CSV")
+        case .hevy: return String(localized: "Hevy-style CSV")
+        case .strong: return String(localized: "Strong-style CSV")
+        }
+    }
+
+    var fileTag: String {
+        switch self {
+        case .forge: return "workouts"
+        case .hevy: return "hevy"
+        case .strong: return "strong"
+        }
     }
 }
 

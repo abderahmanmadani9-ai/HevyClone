@@ -74,3 +74,15 @@ Plan and decisions: [ranked-phase1.md](ranked-phase1.md). Written on Windows wit
 | Logger: body weight on save, rank-up banner, catalogue rest | 2026-12-01 | done, not compiled yet | celebration screen (Phase 2) | — |
 | ExerciseMediaFrame, fallback figure, MISSING_ASSETS.md | 2026-12-01 | done, not compiled yet | the 120 illustrations themselves | — |
 | Status header, tab bar with + button, Ranks (Your Rank, Bodygraph list, Calculator) | 2026-12-01 | done, not compiled yet | SVG body graph, XP/level, daily streak (Phase 2) | — |
+
+## Ranked module, Phases 2 and 3: 2026-12-01
+
+| piece | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| Daily streak, XP/levels, quests (Home card, header) | 2026-12-01 | done, not compiled yet | — | XP is derived from history so edits and deletes stay consistent |
+| Rank history: rank-ups, GSR over time chart | 2026-12-01 | done, not compiled yet | — | — |
+| Ranked Bodygraph (16 zones, front/back) + muscle groups | 2026-12-01 | done, not compiled yet | — | — |
+| Post-workout celebration (XP, level-up, rank-ups) | 2026-12-01 | done, not compiled yet | share card | — |
+| Health Log 17 measurements | 2026-12-01 | done, not compiled yet | charts per measurement | — |
+| CSV: Hevy-style and Strong-style export, Strong import | 2026-12-01 | done, not compiled yet | Strong files with `;` separators | Strong has no unit column: kg assumed unless the header says lbs |
+| Plate calculator in Profile, PR history in History, PRO badges removed | 2026-12-01 | done, not compiled yet | — | — |

@@ -90,11 +90,15 @@ struct SettingsView: View {
             .listRowBackground(Palette.surface)
 
             Section {
-                Button {
-                    do {
-                        exportURL = ExportFile(url: try session.db.exportCSV(settings: session.settings))
-                    } catch {
-                        exportError = error.localizedDescription
+                Menu {
+                    ForEach(CSVExportFormat.allCases, id: \.self) { format in
+                        Button(format.title) {
+                            do {
+                                exportURL = ExportFile(url: try session.db.exportCSV(settings: session.settings, format: format))
+                            } catch {
+                                exportError = error.localizedDescription
+                            }
+                        }
                     }
                 } label: {
                     Label("Export workouts (CSV)", systemImage: "square.and.arrow.up")
@@ -107,7 +111,7 @@ struct SettingsView: View {
             } header: {
                 Text("Your data")
             } footer: {
-                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted.")
+                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted.")
             }
             .listRowBackground(Palette.surface)
 

@@ -67,7 +67,7 @@ struct StatisticsView: View {
             for m in e.secondary where m != e.primary { sets[m, default: 0] += Double(e.sets) / 2 }
         }
         return VStack(alignment: .leading, spacing: Space.sm) {
-            HStack { SectionHeader(title: "Muscle heatmap"); ProBadge() }
+            SectionHeader(title: "Muscle heatmap")
             MuscleHeatmap(values: sets).frame(height: 260)
         }
         .card()

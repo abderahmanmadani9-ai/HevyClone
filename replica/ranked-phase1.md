@@ -19,10 +19,31 @@ passe par le workflow « Build IPA » de GitHub Actions (tests sur simulateur, p
 | 4.4 Illustrations | oui (sans les images) | `App/DesignSystem/ExerciseMedia.swift`, `MISSING_ASSETS.md`, `replica/tools/missing_assets.py` |
 | 4.5 Navigation + Ranks | oui | `App/Features/Root/MainChrome.swift`, `RootView.swift`, `App/Features/Ranks/*` |
 
+Phases 2 et 3 (codées le même jour, même statut : à vérifier par la CI) :
+
+| Élément | Fichiers principaux |
+| --- | --- |
+| Streak quotidien (tolérance 3 jours), XP et niveaux, quêtes solo | `App/Domain/Gamification.swift`, `App/Repositories/GamificationRepository.swift`, `App/Features/WorkoutHome/QuestsCard.swift` |
+| Rank-ups historiques et courbe GSR (1M/3M/6M/1A/All) | `RankHistory` dans `Gamification.swift`, `App/Features/Ranks/GSRChart.swift` |
+| Bodygraph face/dos à 16 zones colorées par rang, groupes musculaires | `App/Features/Ranks/Bodygraph.swift` |
+| Header : niveau, barre XP, streak | `App/Features/Root/MainChrome.swift` |
+| Célébration de fin de séance (XP, niveau, rank-ups, records) | `App/Features/History/WorkoutSummaryView.swift` |
+| Health Log à 17 mensurations | `BodyRepository.swift`, `BodyViews.swift` |
+| Export CSV Forge / façon Hevy / façon Strong, import Strong | `ExtrasRepository.swift`, `ImportRepository.swift`, `SettingsView.swift` |
+| Calculateur de disques dans Profil, historique global des records dans Historique | `ProfileView.swift`, `App/Features/History/RecordsHistoryView.swift` |
+| Retrait des badges « PRO » (zéro paywall) | `ProfileView.swift`, `BodyViews.swift`, `StatisticsView.swift` |
+| Tests | `Tests/GamificationTests.swift` |
+
+Choix faits pour ces phases :
+- Rank-up (XP) : un par exercice et par séance quand le palier **ou** la division monte ; le premier log d'un exercice n'en donne pas.
+- Records comptés pour l'XP et les quêtes : les 4 types de la spec (poids, 1RM, volume de série, reps au poids du corps).
+- XP et niveau sont recalculés depuis l'historique : modifier ou supprimer une séance les met à jour.
+- Quêtes : 3 du jour (terminer une séance, 12 séries de travail, un exercice classé) et 3 de la semaine (3 séances, 1 record, 1 rank-up). Elles n'ajoutent pas d'XP (la spec ne le prévoit pas).
+- Export façon Strong : poids en kg (colonne « Weight (lbs) » pour un utilisateur en livres) et distance en km, pour que l'import relise correctement.
+
 Écarts avec le plan ci-dessous :
 - D9 : en cas de doublon de titre, le suffixe est « (2) », « (3) »… (neutre en anglais comme en français) au lieu de « (ancien) ».
 - 4.2 étape 6 : les alias sont dans `App/Resources/ranked_exercise_aliases.json` (avec la table ancien id → nouvel id) ; le JSON du catalogue reste tel que fourni.
-- 4.5 : l'onglet Bodygraph montre la liste des 16 muscles classés et la carte musculaire existante en attendant la silhouette SVG à 16 zones (Phase 2).
 - Le design sombre de la spec (`#090C14`, `#4DA8FF`…) est appliqué au header, à la barre du bas et aux écrans de rang ; le reste de l'app garde ses couleurs actuelles.
 
 ---

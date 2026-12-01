@@ -54,9 +54,12 @@ final class ReviewFixesTests: XCTestCase {
         XCTAssertEqual(saved.workout.elapsedSeconds(), 40 * 60)
     }
 
-    func testStretchesAreInTheLibrary() throws {
-        XCTAssertTrue(try db.exercises(matching: "thread the needle").contains { $0.type == .repsOnly })
-        XCTAssertFalse(try db.exercises(matching: "etirement").isEmpty)
+    func testLibraryIsTheRankedCatalogue() throws {
+        // The built-in library is the 40 ranked exercises; stretches and cardio are now custom exercises you add.
+        let builtIn = try db.exercises().filter { !$0.isCustom }
+        XCTAssertEqual(builtIn.count, 40)
+        XCTAssertTrue(builtIn.allSatisfy(\.isRanked))
+        XCTAssertTrue(try db.exercises(matching: "thread the needle").isEmpty)
     }
 
     func testOnboardingIsAskedOnce() throws {

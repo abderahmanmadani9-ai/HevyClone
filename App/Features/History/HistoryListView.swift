@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// S16: finished workouts, newest first.
+/// S16: finished workouts, newest first, with the calendar and every personal record.
 struct HistoryListView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var cards: [WorkoutCard] = []
@@ -20,6 +20,15 @@ struct HistoryListView: View {
                 }
             } else {
                 List {
+                    Section {
+                        NavigationLink { CalendarView() } label: {
+                            Label("Calendar", systemImage: "calendar")
+                        }
+                        NavigationLink { RecordsHistoryView() } label: {
+                            Label("Personal records", systemImage: "trophy")
+                        }
+                    }
+                    .listRowBackground(Palette.surface)
                     ForEach(cards) { card in
                         NavigationLink(value: card.id) { HistoryRow(card: card, unit: session.settings.weightUnit) }
                             .listRowBackground(Palette.surface)

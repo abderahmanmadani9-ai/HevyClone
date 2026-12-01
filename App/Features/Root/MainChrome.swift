@@ -1,26 +1,37 @@
 import SwiftUI
 
-/// The 52 pt status header above every tab: avatar (opens Profile), your global rank, and the
-/// rank calculator. Level/XP and the daily streak join it with the gamification phase.
+/// The 52 pt status header above every tab: avatar with level and XP bar (opens Profile), your
+/// global rank, the daily streak and the rank calculator.
 struct StatusHeader: View {
     @Environment(WorkoutSession.self) private var session
     let onAvatar: () -> Void
     let onCalculator: () -> Void
 
     @State private var rank: Rank?
+    @State private var progress: PlayerProgress = .empty
 
     var body: some View {
         HStack(spacing: Space.sm) {
             Button(action: onAvatar) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(RankColors.surfaceRaised, in: Circle())
-                    .overlay(Circle().stroke(RankColors.accent, lineWidth: 2))
+                HStack(spacing: Space.xs) {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 34, height: 34)
+                        .background(RankColors.surfaceRaised, in: Circle())
+                        .overlay(Circle().stroke(RankColors.accent, lineWidth: 2))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Lv.\(progress.level.level)")
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                        XPBar(fraction: progress.level.fraction)
+                            .frame(width: 64, height: 6)
+                    }
+                }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Profile")
+            .accessibilityValue(String(localized: "Level \(progress.level.level), \(progress.level.xpIntoLevel) of \(progress.level.xpForNext) XP"))
 
             HStack(spacing: Space.xs) {
                 RankBadge(rank: rank, size: 22)
@@ -31,6 +42,16 @@ struct StatusHeader: View {
             .accessibilityElement(children: .combine)
 
             Spacer()
+
+            HStack(spacing: 3) {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(progress.streakDays > 0 ? RankColors.streak : .white.opacity(0.35))
+                Text("\(progress.streakDays)")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Streak: \(progress.streakDays) days"))
 
             Button(action: onCalculator) {
                 Image(systemName: "plus.forwardslash.minus")
@@ -49,7 +70,24 @@ struct StatusHeader: View {
         }
         .task(id: session.historyVersion) {
             rank = (try? session.db.rankOverview())?.gsrRank
+            progress = (try? session.db.playerProgress(calendar: session.settings.calendar)) ?? .empty
         }
+    }
+}
+
+/// Thin XP bar: dark track, blue fill.
+struct XPBar: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(RankColors.surfaceRaised)
+                Capsule().fill(RankColors.accent)
+                    .frame(width: max(geo.size.height, geo.size.width * min(1, max(0, fraction))))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

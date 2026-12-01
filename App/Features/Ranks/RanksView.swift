@@ -19,6 +19,7 @@ struct RanksView: View {
 
     @State private var pane: Pane = .yourRank
     @State private var overview: RankOverview = .empty
+    @State private var history: [RankHistory.Point] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,7 +34,7 @@ struct RanksView: View {
             }
             switch pane {
             case .yourRank:
-                ScrollView { YourRankPane(overview: overview).padding(Layout.screenMargin) }
+                ScrollView { YourRankPane(overview: overview, history: history).padding(Layout.screenMargin) }
             case .bodygraph:
                 ScrollView { MuscleRanksPane(overview: overview).padding(Layout.screenMargin) }
             case .calculator:
@@ -47,6 +48,7 @@ struct RanksView: View {
         .activeWorkoutBar()
         .task(id: session.historyVersion) {
             overview = (try? session.db.rankOverview()) ?? .empty
+            history = (try? session.db.rankHistory().gsr) ?? []
         }
     }
 }
@@ -77,10 +79,12 @@ struct RankPill: View {
 struct YourRankPane: View {
     @Environment(WorkoutSession.self) private var session
     let overview: RankOverview
+    var history: [RankHistory.Point] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.cardGap) {
             RankBanner(rank: overview.gsrRank, score: overview.gsr)
+            GSRChart(points: history)
             if let bw = overview.currentBodyweightKg {
                 Text("Latest body weight: \(Format.weight(bw, unit: session.settings.weightUnit)). Each set is scored with the body weight of its workout.")
                     .font(TypeScale.xs)
@@ -178,48 +182,55 @@ struct ExerciseRankRow: View {
 
 // MARK: - Muscles
 
-/// Ranks of the 16 muscles. The front/back body graph drawn per muscle comes with the next phase;
-/// this pane shows the same scores as a list over the provisional heat map.
+/// Ranked body graph (front and back, 16 muscles in their rank's colour) and the muscle groups.
 struct MuscleRanksPane: View {
     let overview: RankOverview
-
-    private var heat: [Muscle: Double] {
-        var out: [Muscle: Double] = [:]
-        for (m, s) in overview.muscleScores { out[m.legacy] = max(out[m.legacy] ?? 0, s) }
-        return out
-    }
+    @State private var selected: RankMuscle?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.cardGap) {
             Text("Ranked Bodygraph")
                 .font(TypeScale.lg)
                 .foregroundStyle(.white)
-            MuscleHeatmap(values: heat, tint: RankColors.accent)
-                .frame(maxHeight: 260)
+            RankedBodygraph(muscleScores: overview.muscleScores, selected: $selected)
+                .frame(maxHeight: 300)
                 .padding(Space.md)
                 .frame(maxWidth: .infinity)
                 .background(RankColors.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
-            Text("Muscle rankings")
-                .font(TypeScale.lg)
-                .foregroundStyle(.white)
-            ForEach(RankMuscle.allCases) { m in
-                let score = overview.muscleScores[m]
-                let rank = score.flatMap { StrengthEngine.rank(score: $0) }
+            if let m = selected {
+                let rank = overview.muscleScores[m].flatMap { StrengthEngine.rank(score: $0) }
                 HStack(spacing: Space.sm) {
-                    RankBadge(rank: rank, size: 28)
-                    Text(m.displayName)
-                        .font(TypeScale.base.weight(.semibold))
-                        .foregroundStyle(.white)
+                    RankBadge(rank: rank, size: 34)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(m.displayName).font(TypeScale.label).foregroundStyle(.white)
+                        Text(rank?.label ?? String(localized: "Unranked"))
+                            .font(TypeScale.sm.weight(.semibold))
+                            .foregroundStyle(rank?.tier.mainColor ?? .white.opacity(0.6))
+                    }
                     Spacer()
-                    Text(rank?.label ?? String(localized: "Unranked"))
-                        .font(TypeScale.sm.weight(.semibold))
-                        .foregroundStyle(rank?.tier.mainColor ?? .white.opacity(0.5))
+                    Text(exercises(for: m))
+                        .font(TypeScale.xs)
+                        .foregroundStyle(.white.opacity(0.6))
+                        .multilineTextAlignment(.trailing)
                 }
                 .padding(Space.sm)
-                .background(rank == nil ? RankColors.unranked : RankColors.surface,
-                            in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                .background(RankColors.surfaceRaised, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
+            HStack(spacing: Space.xs) {
+                Text("Muscle rankings")
+                    .font(TypeScale.lg)
+                    .foregroundStyle(.white)
+                Image(systemName: "questionmark.circle")
+                    .foregroundStyle(.white.opacity(0.6))
+                    .help(Text("A muscle's score comes from the ranked exercises that train it as a primary muscle: 0.7 × the mean of the best two plus 0.3 × the mean of all."))
+            }
+            MuscleGroupsList(muscleScores: overview.muscleScores, selected: $selected)
         }
+    }
+
+    /// Ranked exercises logged for this muscle, best first.
+    private func exercises(for m: RankMuscle) -> String {
+        overview.exercises.filter { $0.entry.primaryMuscles.contains(m) }.prefix(3).map(\.title).joined(separator: "\n")
     }
 }

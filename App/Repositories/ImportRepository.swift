@@ -167,16 +167,19 @@ extension AppDatabase {
         // Forge: workout,start,end,exercise,set,set_type,weight_kg|weight_lb,reps,distance_m,duration_s,rpe,...
         // Hevy: title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,
         //       weight_kg|weight_lbs,reps,distance_km|distance_miles,duration_seconds,rpe
-        guard let titleCol = col("workout", "title"), let startCol = col("start", "start_time"),
-              let exerciseCol = col("exercise", "exercise_title") else { throw ImportError.unknownFormat }
+        // Strong: date,workout name,duration,exercise name,set order (W/D/F or a number),weight,reps,
+        //         distance (km),seconds,notes,workout notes,rpe
+        guard let titleCol = col("workout", "title", "workout name"), let startCol = col("start", "start_time", "date"),
+              let exerciseCol = col("exercise", "exercise_title", "exercise name") else { throw ImportError.unknownFormat }
         let endCol = col("end", "end_time")
-        let notesCol = col("workout_notes", "description")
-        let exNotesCol = col("exercise_notes")
+        let notesCol = col("workout_notes", "description", "workout notes")
+        let exNotesCol = col("exercise_notes", "notes")
         let typeCol = col("set_type")
-        let kgCol = col("weight_kg"), lbCol = col("weight_lb", "weight_lbs")
+        let orderCol = col("set order")
+        let kgCol = col("weight_kg", "weight (kg)", "weight"), lbCol = col("weight_lb", "weight_lbs", "weight (lbs)")
         let repsCol = col("reps")
-        let mCol = col("distance_m"), kmCol = col("distance_km"), miCol = col("distance_miles")
-        let durCol = col("duration_s", "duration_seconds")
+        let mCol = col("distance_m"), kmCol = col("distance_km", "distance"), miCol = col("distance_miles")
+        let durCol = col("duration_s", "duration_seconds", "seconds")
         let rpeCol = col("rpe")
 
         var out: [ImportedSet] = []
@@ -190,7 +193,10 @@ extension AppDatabase {
             if let v = value(row, mCol).flatMap(Format.parseNumber) { distance = v }
             else if let v = value(row, kmCol).flatMap(Format.parseNumber) { distance = v * 1000 }
             else if let v = value(row, miCol).flatMap(Format.parseNumber) { distance = v * DistanceUnit.metresPerMile }
-            let typeText = value(row, typeCol)?.lowercased() ?? "normal"
+            var typeText = value(row, typeCol)?.lowercased() ?? "normal"
+            if typeCol == nil, let order = value(row, orderCol)?.uppercased() {
+                typeText = order == "W" ? "warmup" : order == "D" ? "dropset" : order == "F" ? "failure" : "normal"
+            }
             let type: SetType = typeText.contains("warm") ? .warmup : typeText.contains("drop") ? .dropset
                 : typeText.contains("fail") ? .failure : .normal
             out.append(ImportedSet(

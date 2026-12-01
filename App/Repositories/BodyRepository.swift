@@ -14,6 +14,15 @@ struct BodyMeasurement: Codable, FetchableRecord, PersistableRecord, Identifiabl
     var hipsCm: Double?
     var leftBicepCm: Double?
     var leftThighCm: Double?
+    var neckCm: Double? = nil
+    var shoulderCm: Double? = nil
+    var abdomenCm: Double? = nil
+    var rightBicepCm: Double? = nil
+    var leftForearmCm: Double? = nil
+    var rightForearmCm: Double? = nil
+    var rightThighCm: Double? = nil
+    var leftCalfCm: Double? = nil
+    var rightCalfCm: Double? = nil
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
     var id: String { date }
@@ -27,6 +36,15 @@ struct BodyMeasurement: Codable, FetchableRecord, PersistableRecord, Identifiabl
         case hipsCm = "hips_cm"
         case leftBicepCm = "left_bicep_cm"
         case leftThighCm = "left_thigh_cm"
+        case neckCm = "neck_cm"
+        case shoulderCm = "shoulder_cm"
+        case abdomenCm = "abdomen_cm"
+        case rightBicepCm = "right_bicep_cm"
+        case leftForearmCm = "left_forearm_cm"
+        case rightForearmCm = "right_forearm_cm"
+        case rightThighCm = "right_thigh_cm"
+        case leftCalfCm = "left_calf_cm"
+        case rightCalfCm = "right_calf_cm"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }

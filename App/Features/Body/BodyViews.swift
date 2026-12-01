@@ -1,28 +1,6 @@
 import SwiftUI
 import Charts
 
-/// Which features would be paid in a future commercial version. Everything is on in this personal build;
-/// the tier only drives the small "PRO" mark, so the line is drawn in one place.
-enum Feature: CaseIterable {
-    case heatmap, recovery, overload, relativeStrength, bodyTracking, advancedStats
-
-    enum Tier { case free, premium }
-    var tier: Tier { .premium }
-    var isEnabled: Bool { true }
-}
-
-struct ProBadge: View {
-    var body: some View {
-        Text("PRO")
-            .font(.system(size: 10, weight: .heavy).width(.condensed))
-            .foregroundStyle(Palette.onAccent)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .background(Palette.accent, in: Capsule())
-            .accessibilityLabel("Premium feature")
-    }
-}
-
 /// S21: body weight and measurements over time.
 struct BodyView: View {
     @Environment(WorkoutSession.self) private var session
@@ -72,7 +50,7 @@ struct BodyView: View {
             .padding(Layout.screenMargin)
         }
         .screenBackground()
-        .navigationTitle("Body")
+        .navigationTitle("Health Log")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing, onDismiss: load) { entry in
             MeasurementEditor(original: entry).environment(session)
@@ -154,12 +132,25 @@ struct MeasurementEditor: View {
                     row("Weight (\(unit.label))", entry.weightKg.map(unit.fromKg)) { entry.weightKg = $0.map(unit.toKg) }
                     row("Body fat (%)", entry.fatPercent) { entry.fatPercent = $0 }
                 }
-                Section("Measurements (cm)") {
-                    row("Waist", entry.waistCm) { entry.waistCm = $0 }
+                Section("Torso (cm)") {
+                    row("Neck", entry.neckCm) { entry.neckCm = $0 }
+                    row("Shoulders", entry.shoulderCm) { entry.shoulderCm = $0 }
                     row("Chest", entry.chestCm) { entry.chestCm = $0 }
+                    row("Waist", entry.waistCm) { entry.waistCm = $0 }
+                    row("Abdomen", entry.abdomenCm) { entry.abdomenCm = $0 }
                     row("Hips", entry.hipsCm) { entry.hipsCm = $0 }
-                    row("Arm", entry.leftBicepCm) { entry.leftBicepCm = $0 }
-                    row("Thigh", entry.leftThighCm) { entry.leftThighCm = $0 }
+                }
+                Section("Arms (cm)") {
+                    row("Left biceps", entry.leftBicepCm) { entry.leftBicepCm = $0 }
+                    row("Right biceps", entry.rightBicepCm) { entry.rightBicepCm = $0 }
+                    row("Left forearm", entry.leftForearmCm) { entry.leftForearmCm = $0 }
+                    row("Right forearm", entry.rightForearmCm) { entry.rightForearmCm = $0 }
+                }
+                Section("Legs (cm)") {
+                    row("Left thigh", entry.leftThighCm) { entry.leftThighCm = $0 }
+                    row("Right thigh", entry.rightThighCm) { entry.rightThighCm = $0 }
+                    row("Left calf", entry.leftCalfCm) { entry.leftCalfCm = $0 }
+                    row("Right calf", entry.rightCalfCm) { entry.rightCalfCm = $0 }
                 }
                 if (try? session.db.measurements().contains { $0.date == original.date }) == true {
                     Section {
@@ -171,7 +162,7 @@ struct MeasurementEditor: View {
                 }
             }
             .tint(Palette.accent)
-            .navigationTitle("Body")
+            .navigationTitle("Health Log")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -254,7 +245,7 @@ struct RecoveryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Layout.cardGap) {
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    HStack { SectionHeader(title: "Fatigue right now"); ProBadge() }
+                    SectionHeader(title: "Fatigue right now")
                     MuscleHeatmap(values: Dictionary(uniqueKeysWithValues: statuses.map { ($0.muscle, 1 - $0.recovered) }),
                                   tint: Palette.danger)
                         .frame(height: 260)

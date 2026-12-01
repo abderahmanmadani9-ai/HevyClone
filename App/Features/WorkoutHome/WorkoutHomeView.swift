@@ -6,7 +6,7 @@ struct DraftRoute: Identifiable {
     let draft: RoutineDraft
 }
 
-/// S02: start a workout, and the routines in their folders (S24).
+/// Home (S02): start a workout, streak, level and quests, the last workout, and the routines in their folders (S24).
 struct WorkoutHomeView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var sections: [FolderSection] = []
@@ -19,6 +19,8 @@ struct WorkoutHomeView: View {
     @State private var loadError: String?
     @State private var streak = 0
     @State private var thisWeek = 0
+    @State private var progress: PlayerProgress = .empty
+    @State private var lastWorkout: WorkoutCard?
 
     enum PendingStart: Identifiable {
         case empty, routine(String)
@@ -47,7 +49,7 @@ struct WorkoutHomeView: View {
                             if streak > 0 {
                                 Label("\(streak)", systemImage: "flame.fill")
                                     .font(TypeScale.lg)
-                                    .accessibilityLabel(String(localized: "\(streak) weeks in a row"))
+                                    .accessibilityLabel(String(localized: "\(streak) days streak"))
                             }
                         }
                         Button {
@@ -66,6 +68,34 @@ struct WorkoutHomeView: View {
 
                 if let bundle = session.bundle {
                     runningCard(bundle)
+                }
+
+                QuestsCard(progress: progress)
+                    .appear(1)
+
+                if let last = lastWorkout {
+                    NavigationLink {
+                        WorkoutDetailView(workoutId: last.id)
+                    } label: {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            Text("Last workout").font(TypeScale.xs).foregroundStyle(Palette.textMuted)
+                            HStack {
+                                Text(last.title).font(TypeScale.label).foregroundStyle(Palette.text)
+                                Spacer()
+                                Text(last.startTime.formatted(date: .abbreviated, time: .omitted))
+                                    .font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+                            }
+                            Text("\(Format.workoutLength(last.durationSeconds)) · \(Format.volume(last.volumeKg, unit: session.settings.weightUnit)) · \(last.setCount) sets")
+                                .font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+                            if !last.exerciseNames.isEmpty {
+                                Text(last.exerciseNames.prefix(4).joined(separator: ", "))
+                                    .font(TypeScale.xs).foregroundStyle(Palette.textMuted).lineLimit(1)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .card()
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 HStack {
@@ -103,7 +133,7 @@ struct WorkoutHomeView: View {
             .padding(.bottom, Space.xxl)
         }
         .screenBackground()
-        .navigationTitle("Workout")
+        .navigationTitle("Home")
         .activeWorkoutBar()
         .onAppear(perform: load)
         .onChange(of: session.historyVersion) { _, _ in load() }
@@ -267,7 +297,9 @@ struct WorkoutHomeView: View {
 
     private func load() {
         let dates = ((try? session.db.calendarEntries()) ?? []).map(\.start)
-        streak = Streak.weeks(dates, calendar: session.settings.calendar)
+        streak = DailyStreak.current(dates, calendar: session.settings.calendar)
+        progress = (try? session.db.playerProgress(calendar: session.settings.calendar)) ?? .empty
+        lastWorkout = (try? session.db.finishedWorkouts(limit: 1))?.first
         thisWeek = dates.filter { session.settings.calendar.isDate($0, equalTo: Date(), toGranularity: .weekOfYear) }.count
         do {
             sections = try session.db.routineSections()
