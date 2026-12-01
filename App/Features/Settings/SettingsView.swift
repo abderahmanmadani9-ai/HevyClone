@@ -9,6 +9,8 @@ struct SettingsView: View {
     @State private var exportError: String?
     @State private var importing = false
     @State private var importResult: String?
+    @State private var confirmReset = false
+    @State private var resetResult: String?
 
     struct ExportFile: Identifiable { let id = UUID(); let url: URL }
 
@@ -108,8 +110,40 @@ struct SettingsView: View {
                 Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted.")
             }
             .listRowBackground(Palette.surface)
+
+            Section {
+                Button(role: .destructive) {
+                    confirmReset = true
+                } label: {
+                    Label("Reset the exercise library", systemImage: "arrow.counterclockwise")
+                }
+            } header: {
+                Text("Exercise library")
+            } footer: {
+                Text("Puts the 40 ranked exercises back as shipped (names, muscles, input modes). Your workouts, custom exercises, notes and photos are kept.")
+            }
+            .listRowBackground(Palette.surface)
         }
         .scrollContentBackground(.hidden)
+        .confirmationDialog("Reset the exercise library?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) {
+                do {
+                    try session.db.resetExerciseLibrary()
+                    session.noteHistoryChanged()
+                    resetResult = String(localized: "The library has its 40 ranked exercises again.")
+                } catch {
+                    resetResult = error.localizedDescription
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Built-in exercises your history no longer matches become custom exercises. Nothing you logged is deleted.")
+        }
+        .alert("Exercise library", isPresented: Binding(get: { resetResult != nil }, set: { if !$0 { resetResult = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(resetResult ?? "")
+        }
         .screenBackground()
         .tint(Palette.accent)
         .navigationTitle("Settings")

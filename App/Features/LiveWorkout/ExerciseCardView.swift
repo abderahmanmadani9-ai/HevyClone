@@ -15,6 +15,7 @@ struct ExerciseCardView: View {
     @State private var notes = ""
     @State private var showPlates = false
     @State private var showWarmups = false
+    @State private var showPreview = false
 
     private var type: ExerciseType { exercise.template.type }
     private var showsRPE: Bool { session.settings.rpeEnabled && type.fields.contains(.reps) }
@@ -78,7 +79,8 @@ struct ExerciseCardView: View {
                     records: session.liveRecords[set.id] ?? [],
                     showsRPE: showsRPE,
                     inlineTimer: session.settings.inlineTimer && !session.isEditing,
-                    onMove: { session.moveSet(set.id, by: $0) })
+                    onMove: { session.moveSet(set.id, by: $0) },
+                    signedWeight: exercise.template.weightInputMode == .bodyweightPlusAdded)
             }
             Button {
                 session.addSet(to: exercise.id)
@@ -103,16 +105,22 @@ struct ExerciseCardView: View {
         .sheet(isPresented: $showWarmups) {
             WarmupCalculatorView(exercise: exercise, startKg: suggestedWeightKg).environment(session)
         }
+        .sheet(isPresented: $showPreview) {
+            ExercisePreviewSheet(template: exercise.template)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
         .onAppear { notes = exercise.item.notes ?? "" }
         .onChange(of: notes) { _, text in session.setNotes(text, for: exercise.id) }
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: Space.sm) {
-            Button(action: onShowDetail) {
-                ExerciseThumb(template: exercise.template, size: 36)
+            Button { showPreview = true } label: {
+                ExerciseMediaFrame(template: exercise.template, size: 36, cornerRadius: 8)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Preview \(exercise.template.title)")
             Button(action: onShowDetail) {
                 Text(exercise.template.title)
                     .font(TypeScale.label)
@@ -212,7 +220,12 @@ struct ExerciseCardView: View {
         switch field {
         case .weight:
             let unit = session.settings.weightUnit.label.uppercased()
-            return exercise.template.type.isAssisted ? "−\(unit)" : unit
+            switch exercise.template.weightInputMode {
+            case .bodyweightPlusAdded: return "+\(unit)"
+            case .perHand: return String(localized: "\(unit)/HAND")
+            case .unilateral: return String(localized: "\(unit)/SIDE")
+            case .total: return exercise.template.type.isAssisted ? "−\(unit)" : unit
+            }
         case .reps: return "REPS"
         case .distance:
             return exercise.template.type.usesLongDistance ? session.settings.distanceUnit.label.uppercased() : "M"

@@ -6,11 +6,11 @@ final class DatabaseTests: XCTestCase {
     var db: AppDatabase!
 
     override func setUpWithError() throws {
-        db = try AppDatabase.inMemory()
+        db = try AppDatabase.testDatabase()
     }
 
     func testSchemaAndSeedLibraryLoad() throws {
-        XCTAssertGreaterThan(try db.exerciseCount(), 100)
+        XCTAssertEqual(try db.exerciseCount(), 42, "40 ranked exercises + the 2 test customs")
         let settings = try db.settings()
         XCTAssertEqual(settings.weightUnit, .kg)
         XCTAssertEqual(settings.defaultRestSeconds, 90)
@@ -42,7 +42,8 @@ final class DatabaseTests: XCTestCase {
         var active = try XCTUnwrap(try db.activeWorkout())
         XCTAssertEqual(active.exercises.count, 2)
         let bench = active.exercises[0]
-        XCTAssertEqual(bench.item.restSeconds, 90, "new exercise takes the default rest timer")
+        XCTAssertEqual(bench.item.restSeconds, 180, "a ranked exercise takes its catalogue rest timer")
+        XCTAssertEqual(active.exercises[1].item.restSeconds, 90, "other exercises take the app default")
         XCTAssertEqual(bench.sets.count, 1)
 
         var set = bench.sets[0]
@@ -61,7 +62,7 @@ final class DatabaseTests: XCTestCase {
         XCTAssertEqual(card.volumeKg, 500)
         XCTAssertEqual(card.setCount, 1)
         XCTAssertEqual(card.durationSeconds, 3000)
-        XCTAssertEqual(card.exerciseNames, ["Bench Press (Barbell)"], "the plank had no ticked set and is removed")
+        XCTAssertEqual(card.exerciseNames, ["Barbell Bench Press"], "the plank had no ticked set and is removed")
         XCTAssertFalse(card.title.isEmpty, "an empty name gets a default one")
 
         active = try XCTUnwrap(try db.workoutDetail(id: w.id))
@@ -71,7 +72,7 @@ final class DatabaseTests: XCTestCase {
 
     func testCannotSaveWithoutATickedSet() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["deadlift"], to: w.id)
+        try db.addExercises(["barbell_deadlift"], to: w.id)
         XCTAssertThrowsError(try db.finishWorkout(id: w.id, title: "x", notes: nil, start: w.startTime, end: Date())) { error in
             XCTAssertEqual(error as? WorkoutError, .noCompletedSets)
         }
@@ -82,7 +83,7 @@ final class DatabaseTests: XCTestCase {
         // Session 1: a warm-up and two working sets.
         let t1 = Date().addingTimeInterval(-86_400)
         let w1 = try db.startEmptyWorkout(at: t1)
-        try db.addExercises(["back_squat"], to: w1.id)
+        try db.addExercises(["barbell_back_squat"], to: w1.id)
         let ex1 = try XCTUnwrap(try db.activeWorkout()).exercises[0]
         var s0 = ex1.sets[0]
         s0.type = .warmup; s0.weightKg = 60; s0.reps = 8; s0.completed = true
@@ -96,7 +97,7 @@ final class DatabaseTests: XCTestCase {
 
         // Session 2: the exercise starts with the same number and types of sets, empty values.
         let w2 = try db.startEmptyWorkout()
-        try db.addExercises(["back_squat"], to: w2.id)
+        try db.addExercises(["barbell_back_squat"], to: w2.id)
         let ex2 = try XCTUnwrap(try db.activeWorkout()).exercises[0]
         XCTAssertEqual(ex2.sets.map(\.type), [.warmup, .normal, .normal])
         XCTAssertTrue(ex2.sets.allSatisfy { $0.weightKg == nil && !$0.completed })
@@ -143,11 +144,11 @@ final class DatabaseTests: XCTestCase {
 
     func testMoveAndRemoveExercisesKeepPositionsTidy() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["deadlift", "barbell_row", "lat_pulldown"], to: w.id)
+        try db.addExercises(["barbell_deadlift", "barbell_row", "lat_pulldown"], to: w.id)
         var ex = try XCTUnwrap(try db.activeWorkout()).exercises
         try db.moveExercise(ex[2].id, by: -1)
         ex = try XCTUnwrap(try db.activeWorkout()).exercises
-        XCTAssertEqual(ex.map(\.template.id), ["deadlift", "lat_pulldown", "barbell_row"])
+        XCTAssertEqual(ex.map(\.template.id), ["barbell_deadlift", "lat_pulldown", "barbell_row"])
         try db.removeExercise(ex[0].id)
         ex = try XCTUnwrap(try db.activeWorkout()).exercises
         XCTAssertEqual(ex.map(\.item.position), [0, 1])

@@ -5,6 +5,8 @@ struct MuscleHeatmap: View {
     /// Any scale; normalised to the largest value.
     let values: [Muscle: Double]
     var tint: Color = Palette.accent
+    /// One figure only (the side with more of the values), no labels or legend: for thumbnails.
+    var compact: Bool = false
 
     private struct Region: Identifiable {
         let id = UUID()
@@ -44,15 +46,29 @@ struct MuscleHeatmap: View {
     ]
 
     var body: some View {
-        VStack(spacing: Space.xs) {
-            HStack(spacing: Space.lg) {
-                figure(Self.front, label: "Front")
-                figure(Self.back, label: "Back")
+        Group {
+            if compact {
+                shape(showsBack ? Self.back : Self.front)
+            } else {
+                VStack(spacing: Space.xs) {
+                    HStack(spacing: Space.lg) {
+                        figure(Self.front, label: "Front")
+                        figure(Self.back, label: "Back")
+                    }
+                    legend
+                }
             }
-            legend
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySummary)
+    }
+
+    private static let backMuscles: Set<Muscle> = [.traps, .upperBack, .lats, .triceps, .lowerBack, .glutes, .hamstrings]
+
+    private var showsBack: Bool {
+        let back = values.filter { Self.backMuscles.contains($0.key) }.values.reduce(0, +)
+        let front = values.filter { !Self.backMuscles.contains($0.key) }.values.reduce(0, +)
+        return back > front
     }
 
     private var maxValue: Double { max(values.values.max() ?? 0, 0.0001) }
@@ -65,29 +81,33 @@ struct MuscleHeatmap: View {
 
     private func figure(_ regions: [Region], label: LocalizedStringKey) -> some View {
         VStack(spacing: Space.xxs) {
-            GeometryReader { geo in
-                let s = min(geo.size.width / 120, geo.size.height / 250)
-                let dx = (geo.size.width - 120 * s) / 2
-                ZStack(alignment: .topLeading) {
-                    ForEach(regions) { region in
-                        let rect = region.rect
-                        Group {
-                            if region.round {
-                                RoundedRectangle(cornerRadius: min(rect.width, rect.height) * s * 0.45, style: .continuous)
-                                    .fill(fill(region.muscle))
-                            } else {
-                                Ellipse().fill(fill(region.muscle))
-                            }
-                        }
-                        .frame(width: rect.width * s, height: rect.height * s)
-                        .position(x: dx + rect.midX * s, y: rect.midY * s)
-                    }
-                }
-            }
-            .aspectRatio(120 / 250, contentMode: .fit)
+            shape(regions)
             Text(label).font(TypeScale.xs).foregroundStyle(Palette.textMuted)
         }
         .frame(maxWidth: 140)
+    }
+
+    private func shape(_ regions: [Region]) -> some View {
+        GeometryReader { geo in
+            let s = min(geo.size.width / 120, geo.size.height / 250)
+            let dx = (geo.size.width - 120 * s) / 2
+            ZStack(alignment: .topLeading) {
+                ForEach(regions) { region in
+                    let rect = region.rect
+                    Group {
+                        if region.round {
+                            RoundedRectangle(cornerRadius: min(rect.width, rect.height) * s * 0.45, style: .continuous)
+                                .fill(fill(region.muscle))
+                        } else {
+                            Ellipse().fill(fill(region.muscle))
+                        }
+                    }
+                    .frame(width: rect.width * s, height: rect.height * s)
+                    .position(x: dx + rect.midX * s, y: rect.midY * s)
+                }
+            }
+        }
+        .aspectRatio(120 / 250, contentMode: .fit)
     }
 
     private var legend: some View {

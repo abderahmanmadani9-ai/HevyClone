@@ -30,9 +30,11 @@ project.yml                     XcodeGen spec (targets, Info.plist keys, SPM GRD
 App/                            SwiftUI app sources
   Database/                     AppDatabase, migrations (schema.sql as v1), records
   Repositories/                 one type per area: Library, Routines, Workouts, History, Stats, Settings
-  Domain/                       pure logic: PREngine, Units, PlateCalculator, WarmupCalculator, Streak
+  Domain/                       pure logic: RecordEngine, StrengthEngine (ranks), Units, calculators, Streak
   Features/<Screen>/            one folder per screen (S-IDs in file headers)
-  Resources/exercises.json      our own seed library (names, muscles, equipment, type)
+  Resources/ranked_exercises_male.json   the 40 ranked exercises with male strength standards
+  Resources/ranked_exercise_aliases.json French search words, old titles, old id → new id
+  Resources/ExerciseMedia/      exercise illustrations ({id}.webp, {id}_0/_1.webp; see MISSING_ASSETS.md)
 Tests/                          Swift Testing
 .github/workflows/ipa.yml       test + build + upload IPA
 ```
@@ -47,13 +49,13 @@ never run SQL. If sync is ever added, add `user_id` everywhere first.
 | table | holds | key rules |
 | --- | --- | --- |
 | settings | one row of preferences | `id = 1` check |
-| exercise_template | seeded + custom exercises | type, muscle, equipment checks; unique custom title; archived instead of deleted once used |
+| exercise_template | seeded + custom exercises | type, muscle, equipment checks; unique custom title; archived instead of deleted once used; `weight_input_mode`, `bw_multiplier`, `is_ranked` (v4) |
 | exercise_secondary_muscle | secondary muscles | join table so muscle stats are one indexed query |
 | routine_folder | folders | delete sets routines' folder to null |
 | routine | routine headers | delete keeps past workouts (`set null`) |
 | routine_exercise | exercises in a routine | template `on delete restrict` |
 | routine_set | planned sets, rep ranges | range high ≥ low |
-| workout | in-progress and finished sessions | **partial unique index: at most one in progress**; end ≥ start; rest timer end stored so it survives a kill |
+| workout | in-progress and finished sessions | **partial unique index: at most one in progress**; end ≥ start; rest timer end stored so it survives a kill; `bodyweight_kg` confirmed at save, used for ranked scores (v4) |
 | workout_exercise | exercises in a session | template `on delete restrict` |
 | workout_set | logged sets | RPE 6–10 in halves; `completed` flag |
 | workout_media | up to 3 photos | position 0–2, unique per workout |
@@ -68,7 +70,7 @@ Decisions written down rather than defaulted:
 - Assisted exercises store negative weight (−20 kg = 20 kg of help) and are left out of volume.
 - Uncompleted sets are saved while the workout runs (so nothing is lost), and deleted on Finish.
 - Times are UTC text in GRDB's format (`YYYY-MM-DD HH:MM:SS.SSS`); calendar days, weeks and streaks are computed in the device's current time zone.
-- 1RM = Epley, `w × (1 + reps / 30)`, for 1–12 reps only (1 rep = the weight itself). Hevy doesn't publish its formula.
+- 1RM = Epley on the effective load, `load × (1 + min(reps + RIR, 30) / 30)`, RIR = 10 − RPE (since v4, same formula as the ranks; before: 1–12 reps, 1 rep = the weight). Effective load: per hand × 2, body weight × multiplier + added load. Rules and ranks: [ranked-phase1.md](ranked-phase1.md).
 - Muscle set counts: a set counts 1 for the primary muscle and 0.5 for each secondary muscle (our choice, adjustable).
 - Default warm-up formula: 40 % × 10, 60 % × 5, 80 % × 3 (our choice; Hevy's is unpublished).
 
@@ -134,7 +136,7 @@ PR rebuild for an exercise after a past workout is edited or deleted (one transa
 - **CI on GitHub:** macOS runners count 10× against private-repo minutes. A public repo, or building only on tag pushes, keeps it free. The Xcode version on the runner changes over time, so pin it with `maxim-lobanov/setup-xcode` if a build breaks.
 - **Offline:** always offline, and that's fine. **Backups:** the database is in the app container, so deleting the app loses it. The CSV export is the backup in v1. An optional `.sqlite` export/import is a should-have worth adding.
 - **GDPR / deletion:** "Delete all data" in settings drops and recreates the database and photo folder.
-- **Content:** the seed library (`exercises.json`) is written fresh: generic exercise names with our own muscle and equipment tags, and no Hevy images, videos or instructions.
+- **Content:** the seed library (`ranked_exercises_male.json`, 40 exercises with the strength standards the user supplied) uses generic exercise names, and no Hevy images, videos or instructions. The ranked screens use their own names, colours and badge artwork, not those of any existing app.
 
 ## Build order
 

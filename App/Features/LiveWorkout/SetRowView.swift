@@ -24,6 +24,11 @@ struct SetRowView: View {
     var inlineTimer: Bool = false
     /// Moves the set up (-1) or down (+1).
     var onMove: (Int) -> Void = { _ in }
+    /// Body weight + added load: the weight keeps its sign as typed (+ added, − assisted, 0 = body weight).
+    var signedWeight: Bool = false
+
+    /// Assisted exercises (not body weight + added load): the typed weight is help, stored negative.
+    private var assisted: Bool { exerciseType.isAssisted && !signedWeight }
 
     @State private var swipe: CGFloat = 0
     private let deleteWidth: CGFloat = 80
@@ -227,7 +232,8 @@ struct SetRowView: View {
         switch field {
         case .weight:
             numberField($weightText, hint: suggestion?.weightKg.map(formatWeight) ?? "", width: Layout.setColWeight,
-                        keyboard: .decimalPad, label: "Weight in \(weightUnit.label)")
+                        keyboard: signedWeight ? .numbersAndPunctuation : .decimalPad,
+                        label: signedWeight ? "Added weight in \(weightUnit.label)" : "Weight in \(weightUnit.label)")
         case .reps:
             numberField($repsText, hint: suggestion?.reps.map { String($0) } ?? "", width: Layout.setColReps,
                         keyboard: .numberPad, label: "Reps")
@@ -258,13 +264,14 @@ struct SetRowView: View {
     private var distanceLabel: String { exerciseType.usesLongDistance ? distanceUnit.label : "m" }
 
     private func formatWeight(_ kg: Double) -> String {
-        Format.number(weightUnit.fromKg(abs(kg)))
+        Format.number(weightUnit.fromKg(signedWeight ? kg : abs(kg)))
     }
 
     private func parseWeight(_ text: String) -> Double? {
         guard let v = Format.parseNumber(text) else { return nil }
+        if signedWeight { return weightUnit.toKg(v) }
         let kg = weightUnit.toKg(abs(v))
-        return exerciseType.isAssisted ? -kg : kg
+        return assisted ? -kg : kg
     }
 
     private func formatDistance(_ metres: Double) -> String {
@@ -278,7 +285,10 @@ struct SetRowView: View {
 
     /// "100 × 5", "12", "1:30", "2.5 km · 12:30" in the user's units.
     private func label(for s: WorkoutSet) -> String {
-        let w = s.weightKg.map { (exerciseType.isAssisted ? "−" : "") + formatWeight($0) }
+        let w = s.weightKg.map { kg -> String in
+            if signedWeight { return (kg > 0 ? "+" : kg < 0 ? "−" : "") + Format.number(weightUnit.fromKg(abs(kg))) }
+            return (assisted ? "−" : "") + formatWeight(kg)
+        }
         let r = s.reps.map { String($0) }
         let d = s.distanceM.map { "\(formatDistance($0)) \(distanceLabel)" }
         let t = s.durationS.map(Format.duration)

@@ -6,12 +6,12 @@ final class ReviewFixesTests: XCTestCase {
     var db: AppDatabase!
 
     override func setUpWithError() throws {
-        db = try AppDatabase.inMemory()
+        db = try AppDatabase.testDatabase()
     }
 
     func testSetsMoveWithinTheirExercise() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["deadlift"], to: w.id)
+        try db.addExercises(["barbell_deadlift"], to: w.id)
         let e = try XCTUnwrap(try db.activeWorkout()).exercises[0]
         var first = e.sets[0]; first.weightKg = 100; try db.saveSet(first)
         var second = try db.addSet(to: e.id); second.weightKg = 60; try db.saveSet(second)
@@ -21,15 +21,15 @@ final class ReviewFixesTests: XCTestCase {
 
     func testExercisesReorderByDrag() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["deadlift", "barbell_row", "lat_pulldown"], to: w.id)
+        try db.addExercises(["barbell_deadlift", "barbell_row", "lat_pulldown"], to: w.id)
         let ids = try XCTUnwrap(try db.activeWorkout()).exercises.map(\.id)
         try db.reorderExercises(workoutId: w.id, ids: [ids[2], ids[0], ids[1]])
         XCTAssertEqual(try XCTUnwrap(try db.activeWorkout()).exercises.map(\.template.id),
-                       ["lat_pulldown", "deadlift", "barbell_row"])
+                       ["lat_pulldown", "barbell_deadlift", "barbell_row"])
     }
 
     func testRoutineShowsWhenItWasLastDone() throws {
-        let squat = try XCTUnwrap(try db.exercise(id: "back_squat"))
+        let squat = try XCTUnwrap(try db.exercise(id: "barbell_back_squat"))
         let id = try db.saveRoutine(RoutineDraft(title: "Legs", exercises: [.init(template: squat, sets: [.init(weightKg: 100, reps: 5)])]))
         XCTAssertNil(try db.routineSections().first?.routines.first?.lastDone)
         let w = try db.startWorkout(fromRoutine: id)

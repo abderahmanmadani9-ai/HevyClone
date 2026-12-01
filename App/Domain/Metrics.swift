@@ -19,10 +19,9 @@ enum Metrics {
         sets.filter { $0.completed && (includeWarmups || $0.type != .warmup) }.count
     }
 
-    /// Estimated one-rep max (Epley). Only for 1 to 12 reps; 1 rep is the weight itself.
-    static func estimatedOneRepMax(weightKg: Double, reps: Int) -> Double? {
-        guard weightKg > 0, (1...12).contains(reps) else { return nil }
-        if reps == 1 { return weightKg }
-        return weightKg * (1 + Double(reps) / 30)
+    /// Estimated one-rep max: Epley with reps (plus reps in reserve) capped at 30, the same formula
+    /// as the ranks (`StrengthEngine.e1RM`). Pass the effective load for per-hand or body weight exercises.
+    static func estimatedOneRepMax(weightKg: Double, reps: Int, rir: Double = 0) -> Double? {
+        StrengthEngine.e1RM(load: weightKg, reps: reps, rir: rir)
     }
 }

@@ -62,28 +62,3 @@ extension AppDatabase {
         if old != file { ExercisePhotos.remove(old) }
     }
 }
-
-/// A square exercise photo, or the equipment icon when there is none.
-struct ExerciseThumb: View {
-    let template: ExerciseTemplate
-    var size: CGFloat = Layout.thumbSize
-
-    var body: some View {
-        Group {
-            if let image = ExercisePhotos.image(for: template) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(systemName: template.equipment.symbol)
-                    .font(.system(size: size * 0.4))
-                    .foregroundStyle(Palette.textMuted)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Palette.surface2)
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}

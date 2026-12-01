@@ -201,6 +201,7 @@ struct RoutineEditorView: View {
         let set = exercise.sets[j]
         let unit = session.settings.weightUnit
         let type = exercise.template.type
+        let signed = exercise.template.weightInputMode == .bodyweightPlusAdded
         return HStack(spacing: Space.xxs) {
             Menu {
                 ForEach(SetType.allCases, id: \.self) { t in
@@ -213,11 +214,14 @@ struct RoutineEditorView: View {
             ForEach(type.fields, id: \.self) { field in
                 switch field {
                 case .weight:
-                    ValueField(value: set.weightKg.map { unit.fromKg(abs($0)) }, label: "Weight in \(unit.label)",
-                               format: { Format.number($0) }, parse: { Format.parseNumber($0).map { Swift.abs($0) } },
+                    ValueField(value: set.weightKg.map { unit.fromKg(signed ? $0 : abs($0)) },
+                               keyboard: signed ? .numbersAndPunctuation : .decimalPad,
+                               label: "Weight in \(unit.label)",
+                               format: { Format.number($0) },
+                               parse: { Format.parseNumber($0).map { signed ? $0 : Swift.abs($0) } },
                                onChange: { v in
                                    let kg = v.map { unit.toKg($0) }
-                                   draft.exercises[i].sets[j].weightKg = type.isAssisted ? kg.map { -$0 } : kg
+                                   draft.exercises[i].sets[j].weightKg = type.isAssisted && !signed ? kg.map { -$0 } : kg
                                })
                 case .reps:
                     if exercise.usesRepRange {
@@ -262,7 +266,9 @@ struct RoutineEditorView: View {
 
     private func title(_ field: SetField, _ e: RoutineDraft.Exercise) -> String {
         switch field {
-        case .weight: return (e.template.type.isAssisted ? "−" : "") + session.settings.weightUnit.label.uppercased()
+        case .weight:
+            let sign = e.template.weightInputMode == .bodyweightPlusAdded ? "+" : (e.template.type.isAssisted ? "−" : "")
+            return sign + session.settings.weightUnit.label.uppercased()
         case .reps: return e.usesRepRange ? "REP RANGE" : "REPS"
         case .distance: return e.template.type.usesLongDistance ? session.settings.distanceUnit.label.uppercased() : "M"
         case .duration: return "TIME"

@@ -6,7 +6,7 @@ final class CoachingTests: XCTestCase {
     var db: AppDatabase!
 
     override func setUpWithError() throws {
-        db = try AppDatabase.inMemory()
+        db = try AppDatabase.testDatabase()
     }
 
     private func set(_ kg: Double, _ reps: Int, type: SetType = .normal) -> WorkoutSet {

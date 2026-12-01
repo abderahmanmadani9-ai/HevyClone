@@ -37,7 +37,14 @@ Sign in to Sideloadly or AltStore yourself; never paste your Apple ID password a
 - Colours, spacing, type: edit `replica/design/tokens.json`, then run
   `python replica/design/gen_tokens.py` (regenerates `App/DesignSystem/Tokens.swift`) and
   check contrast with the replica-design `contrast.py`. CI fails if `Tokens.swift` is stale.
-- Exercise library: edit `replica/tools/make_exercises.py`, run it. Only a fresh install
-  gets new seed entries until a later migration adds them.
+- Exercise library and ranks: the 40 ranked exercises and their male strength standards are in
+  `App/Resources/ranked_exercises_male.json`; French search words and the old ids they replace are in
+  `App/Resources/ranked_exercise_aliases.json`. An app update that changes either file re-syncs the
+  library on launch. Scoring rules: `App/Domain/StrengthEngine.swift`, explained in
+  `replica/ranked-phase1.md`; `python replica/tools/strength_reference.py` recomputes the test values.
+- Exercise illustrations: drop `{id}.webp`, `{id}_0.webp`, `{id}_1.webp` into
+  `App/Resources/ExerciseMedia/`, then run `python replica/tools/missing_assets.py`.
+  `MISSING_ASSETS.md` lists what is still missing; CI fails if it is stale.
+- French text: add the English key and its translation in `replica/tools/make_strings.py`, run it.
 - Database: `replica/schema.sql` is the migration `v1` itself. Never edit it once you have
   real data. Add a new migration in `App/Database/AppDatabase.swift` instead.

@@ -94,6 +94,13 @@ extension AppDatabase {
             }
             let templates = try ExerciseTemplate.fetchAll(db)
             var byTitle = Dictionary(templates.map { ($0.title.lowercased(), $0) }, uniquingKeysWith: { a, b in a.isCustom ? b : a })
+            // Old names of the ranked exercises ("Squat (Barbell)", "Pull-Up (Weighted)", French names).
+            let byId = Dictionary(templates.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            var byAlias: [String: ExerciseTemplate] = [:]
+            for (id, aliases) in (try? Seed.aliases().aliases) ?? [:] {
+                guard let t = byId[id], t.archivedAt == nil else { continue }
+                for alias in aliases where byAlias[alias.lowercased()] == nil { byAlias[alias.lowercased()] = t }
+            }
 
             for key in order {
                 guard let rows = groups[key], let first = rows.first else { continue }
@@ -120,7 +127,7 @@ extension AppDatabase {
                 for (position, name) in exerciseOrder.enumerated() {
                     let exerciseSets = byExercise[name] ?? []
                     let template: ExerciseTemplate
-                    if let t = byTitle[name.lowercased()] ?? Self.fuzzyTemplate(name, in: templates) {
+                    if let t = byTitle[name.lowercased()] ?? byAlias[name.lowercased()] ?? Self.fuzzyTemplate(name, in: templates) {
                         template = t
                     } else {
                         template = try Self.createImportedExercise(db, title: name, sample: exerciseSets)

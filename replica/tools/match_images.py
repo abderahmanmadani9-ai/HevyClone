@@ -93,7 +93,8 @@ def tokens(s):
 def main():
     db = json.load(open(sys.argv[1], encoding="utf-8"))
     by_id = {e["id"]: e for e in db}
-    forge = json.load(open(os.path.join(HERE, "..", "..", "App", "Resources", "exercises.json"), encoding="utf-8"))
+    catalog = json.load(open(os.path.join(HERE, "..", "..", "App", "Resources", "ranked_exercises_male.json"), encoding="utf-8"))
+    forge = [{"id": e["id"], "title": e["name"]} for e in catalog["exercises"]]
     out, misses = {}, []
     for f in forge:
         if f["id"] in MANUAL and MANUAL[f["id"]] in by_id and by_id[MANUAL[f["id"]]]["images"]:

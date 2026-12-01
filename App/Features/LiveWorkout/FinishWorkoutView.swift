@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// S14: name, time and notes before the workout goes into history.
+/// S14: name, time, body weight and notes before the workout goes into history.
 struct FinishWorkoutView: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -14,6 +14,8 @@ struct FinishWorkoutView: View {
     @State private var loaded = false
     @State private var routineChanged = false
     @State private var updateRoutine = false
+    /// Body weight in kg for this workout's ranked scores.
+    @State private var bodyweightKg: Double?
 
     var body: some View {
         NavigationStack {
@@ -29,6 +31,24 @@ struct FinishWorkoutView: View {
                     LabeledContent("Volume", value: Format.volume(session.volumeKg, unit: session.settings.weightUnit))
                     LabeledContent("Sets done", value: "\(session.completedSetCount)")
                     LabeledContent("Exercises", value: "\(session.bundle?.exercises.count ?? 0)")
+                }
+
+                if session.hasRankedExercise || bodyweightKg != nil {
+                    Section {
+                        HStack {
+                            Text("Body weight (\(unit.rawValue))")
+                            Spacer()
+                            ValueField(value: bodyweightKg.map { unit.fromKg($0) }, hint: unit == .kg ? "80" : "175",
+                                       label: String(localized: "Body weight"),
+                                       format: { Format.number($0, maxDecimals: 1) }, parse: Format.parseNumber) { v in
+                                bodyweightKg = v.flatMap { $0 > 0 ? unit.toKg($0) : nil }
+                            }
+                        }
+                    } header: {
+                        Text("Body weight")
+                    } footer: {
+                        Text("Ranks compare your lifts with your body weight. It is saved with this workout and as today's weigh-in.")
+                    }
                 }
 
                 Section("When") {
@@ -90,11 +110,19 @@ struct FinishWorkoutView: View {
             minutes = max(1, Int((b.lastActivity.timeIntervalSince(w.startTime) / 60).rounded()))
         }
         routineChanged = session.routineDiffers()
+        bodyweightKg = session.bodyweightKg
     }
 
+    private var unit: WeightUnit { session.settings.weightUnit }
+
     private func save() {
+        if session.hasRankedExercise && bodyweightKg == nil {
+            error = String(localized: "Enter your body weight: ranked exercises are scored against it.")
+            return
+        }
         let end = start.addingTimeInterval(TimeInterval(minutes * 60))
-        if session.finish(title: title, notes: notes, start: start, end: end, updateRoutine: updateRoutine) {
+        if session.finish(title: title, notes: notes, start: start, end: end, updateRoutine: updateRoutine,
+                          bodyweightKg: bodyweightKg) {
             dismiss()
             onSaved()
         } else {

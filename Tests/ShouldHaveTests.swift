@@ -6,7 +6,7 @@ final class ShouldHaveTests: XCTestCase {
     var db: AppDatabase!
 
     override func setUpWithError() throws {
-        db = try AppDatabase.inMemory()
+        db = try AppDatabase.testDatabase()
     }
 
     @discardableResult
@@ -70,11 +70,11 @@ final class ShouldHaveTests: XCTestCase {
 
     func testSupersetsJoinLeaveAndStayTogether() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["barbell_bench_press", "back_squat", "barbell_row"], to: w.id)
+        try db.addExercises(["barbell_bench_press", "barbell_back_squat", "barbell_row"], to: w.id)
         var ex = try XCTUnwrap(try db.activeWorkout()).exercises
         try db.joinSuperset(ex[0].id, with: ex[2].id)
         ex = try XCTUnwrap(try db.activeWorkout()).exercises
-        XCTAssertEqual(ex.map(\.template.id), ["back_squat", "barbell_row", "barbell_bench_press"], "members end up side by side")
+        XCTAssertEqual(ex.map(\.template.id), ["barbell_back_squat", "barbell_row", "barbell_bench_press"], "members end up side by side")
         XCTAssertNotNil(ex[1].item.supersetGroup)
         XCTAssertEqual(ex[1].item.supersetGroup, ex[2].item.supersetGroup)
         try db.leaveSuperset(ex[2].id)
@@ -103,7 +103,7 @@ final class ShouldHaveTests: XCTestCase {
 
     func testWarmupsAreInsertedAtTheTop() throws {
         let w = try db.startEmptyWorkout()
-        try db.addExercises(["deadlift"], to: w.id)
+        try db.addExercises(["barbell_deadlift"], to: w.id)
         let e = try XCTUnwrap(try db.activeWorkout()).exercises[0]
         try db.insertWarmups([.init(weight: 60, reps: 5), .init(weight: 100, reps: 3)], into: e.id)
         let sets = try XCTUnwrap(try db.activeWorkout()).exercises[0].sets
@@ -154,7 +154,7 @@ final class ShouldHaveTests: XCTestCase {
     }
 
     func testSummaryCountsOrdinalStreakAndMuscles() throws {
-        try logWorkout(["back_squat"], daysAgo: 8)
+        try logWorkout(["barbell_back_squat"], daysAgo: 8)
         let id = try logWorkout(["barbell_bench_press"], kg: 110, daysAgo: 0)
         let summary = try XCTUnwrap(try db.workoutSummary(id: id))
         XCTAssertEqual(summary.ordinal, 2)
@@ -167,8 +167,8 @@ final class ShouldHaveTests: XCTestCase {
     // MARK: Statistics and export
 
     func testStatsEntriesRespectThePeriod() throws {
-        try logWorkout(["back_squat"], daysAgo: 60)
-        try logWorkout(["back_squat", "barbell_bench_press"], daysAgo: 2)
+        try logWorkout(["barbell_back_squat"], daysAgo: 60)
+        try logWorkout(["barbell_back_squat", "barbell_bench_press"], daysAgo: 2)
         XCTAssertEqual(try db.statsEntries(since: nil).count, 3)
         let recent = try db.statsEntries(since: Date().addingTimeInterval(-30 * 86_400))
         XCTAssertEqual(recent.count, 2)
@@ -177,12 +177,12 @@ final class ShouldHaveTests: XCTestCase {
     }
 
     func testExportWritesOneLinePerSet() throws {
-        try logWorkout(["back_squat", "barbell_bench_press"], daysAgo: 1)
+        try logWorkout(["barbell_back_squat", "barbell_bench_press"], daysAgo: 1)
         let url = try db.exportCSV(settings: .defaults)
         let lines = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
         XCTAssertEqual(lines.count, 3, "header + 2 sets")
         XCTAssertTrue(lines[0].hasPrefix("workout,start,end,exercise"))
-        XCTAssertTrue(lines.contains { $0.contains("Bench Press (Barbell)") })
+        XCTAssertTrue(lines.contains { $0.contains("Barbell Bench Press") })
     }
 
     // MARK: Previous values and ordering
@@ -204,7 +204,7 @@ final class ShouldHaveTests: XCTestCase {
     }
 
     func testRoutinesAndFoldersReorder() throws {
-        let squat = try XCTUnwrap(try db.exercise(id: "back_squat"))
+        let squat = try XCTUnwrap(try db.exercise(id: "barbell_back_squat"))
         let one = try db.saveRoutine(RoutineDraft(title: "One", exercises: [.init(template: squat, sets: [.init()])]))
         _ = try db.saveRoutine(RoutineDraft(title: "Two", exercises: [.init(template: squat, sets: [.init()])]))
         try db.moveRoutine(id: one, by: 1)

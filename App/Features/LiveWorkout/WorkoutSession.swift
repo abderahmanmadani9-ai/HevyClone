@@ -24,6 +24,8 @@ final class WorkoutSession: Identifiable {
     private(set) var historyVersion = 0
     /// Records broken by sets ticked in this session, by set id.
     private(set) var liveRecords: [String: [RecordKind]] = [:]
+    /// Ranked exercises whose rank went up with a set ticked in this session: the new rank, by set id.
+    private(set) var liveRankUps: [String: Rank] = [:]
     /// Records held by the last saved workout (for the "saved" toast).
     private(set) var lastSavedRecordCount = 0
     /// The workout just saved from the live screen (opens the summary, S15).
@@ -39,6 +41,10 @@ final class WorkoutSession: Identifiable {
     private(set) var restExerciseId: String?
     @ObservationIgnored private var restTask: Task<Void, Never>?
     @ObservationIgnored private var historyBestsCache: [String: [RecordKey: RecordBest]] = [:]
+    /// Best ranked score per exercise in earlier workouts (0 = never logged).
+    @ObservationIgnored private var rankBestCache: [String: Double] = [:]
+    /// Latest weigh-in, for live scores of body weight exercises (looked up once per session).
+    @ObservationIgnored private var cachedBodyweight: Double??
     /// Past sessions (completed sets, oldest first) per exercise, for overload suggestions.
     @ObservationIgnored private var sessionHistoryCache: [String: [[WorkoutSet]]] = [:]
     @ObservationIgnored private var snapshot: WorkoutBundle?
@@ -121,7 +127,10 @@ final class WorkoutSession: Identifiable {
         perform {
             try make()
             liveRecords = [:]
+            liveRankUps = [:]
             historyBestsCache = [:]
+            rankBestCache = [:]
+            cachedBodyweight = nil
             sessionHistoryCache = [:]
             bundle = try db.activeWorkout()
             isPresented = true
@@ -133,20 +142,36 @@ final class WorkoutSession: Identifiable {
         startEmptyWorkout()
     }
 
+    /// Body weight for this workout's scores: the one saved with it (editing), else the latest weigh-in.
+    var bodyweightKg: Double? {
+        if let saved = bundle?.workout.bodyweightKg { return saved }
+        if cachedBodyweight == nil { cachedBodyweight = .some(try? db.latestBodyWeightKg()) }
+        return cachedBodyweight ?? nil
+    }
+
+    /// The workout has at least one ranked exercise (its body weight is asked for on save).
+    var hasRankedExercise: Bool {
+        bundle?.exercises.contains { $0.template.isRanked } ?? false
+    }
+
     /// Saves the running workout, or the edits of a finished one. Returns true when saved.
     @discardableResult
-    func finish(title: String, notes: String?, start: Date, end: Date, updateRoutine: Bool = false) -> Bool {
+    func finish(title: String, notes: String?, start: Date, end: Date, updateRoutine: Bool = false,
+                bodyweightKg: Double? = nil) -> Bool {
         guard let b = bundle else { return false }
         do {
             let removed = (snapshot?.templateIds ?? []).subtracting(b.templateIds)
             lastSavedRecordCount = try db.finishWorkout(id: b.workout.id, title: title, notes: notes,
-                                                        start: start, end: end, alsoRecompute: removed)
+                                                        start: start, end: end, bodyweightKg: bodyweightKg,
+                                                        alsoRecompute: removed)
             if updateRoutine { try db.updateRoutine(fromWorkout: b.workout.id) }
             if !isEditing { lastSavedWorkoutId = b.workout.id }
             clearRest(persist: false)
             if !isEditing { bundle = nil }
             snapshot = nil
             liveRecords = [:]
+            liveRankUps = [:]
+            cachedBodyweight = nil
             isPresented = false
             historyVersion += 1
             return true
@@ -380,6 +405,7 @@ final class WorkoutSession: Identifiable {
             try db.deleteSet(setId)
             bundle?.exercises[ei].sets.remove(at: si)
             liveRecords[setId] = nil
+            liveRankUps[setId] = nil
         }
     }
 
@@ -397,6 +423,10 @@ final class WorkoutSession: Identifiable {
         } else {
             if !set.isComplete(for: type), let hint = suggestion(for: set, in: exercise) {
                 set.fillMissing(from: hint)
+            }
+            // Body weight + added load: an empty weight means body weight only.
+            if exercise.template.weightInputMode == .bodyweightPlusAdded, set.weightKg == nil, set.reps != nil {
+                set.weightKg = 0
             }
             guard set.isComplete(for: type) else {
                 Haptics.error()
@@ -443,20 +473,45 @@ final class WorkoutSession: Identifiable {
         let exercise = bundle!.exercises[found.0]
         let set = exercise.sets[found.1]
         let templateId = exercise.template.id
+        let profile = exercise.template.loadProfile
         if historyBestsCache[templateId] == nil {
             historyBestsCache[templateId] = (try? db.historyBests(templateId: templateId, type: exercise.template.type,
-                                                                   excludingWorkout: bundle?.workout.id)) ?? [:]
+                                                                   profile: profile, excludingWorkout: bundle?.workout.id)) ?? [:]
         }
         let earlier = exercise.sets.prefix(found.1).filter(\.completed)
         let kinds = RecordEngine.liveRecords(for: set, type: exercise.template.type,
+                                             profile: profile, bodyweightKg: bodyweightKg,
                                              historyBests: historyBestsCache[templateId] ?? [:],
                                              earlierToday: Array(earlier))
         let had = liveRecords[setId] ?? []
         liveRecords[setId] = kinds.isEmpty ? nil : kinds
-        if !kinds.isEmpty && Set(kinds) != Set(had) {
+        if let rankUp = refreshRankUp(for: set, in: exercise, earlier: Array(earlier)) {
+            Haptics.record()
+            banner = String(localized: "Rank up · \(exercise.template.title) · \(rankUp.title)")
+        } else if !kinds.isEmpty && Set(kinds) != Set(had) {
             Haptics.record()
             banner = String(localized: "New record · \(exercise.template.title) · \(kinds.map(\.badge).joined(separator: ", "))")
         }
+    }
+
+    /// A ranked exercise moves up a division or tier when a set beats the best score so far
+    /// (earlier workouts and the sets above it today). The first time an exercise is logged sets its
+    /// rank without a rank-up. Returns the new rank when this set has just become a rank-up.
+    private func refreshRankUp(for set: WorkoutSet, in exercise: WorkoutExerciseBundle, earlier: [WorkoutSet]) -> Rank? {
+        let had = liveRankUps[set.id]
+        liveRankUps[set.id] = nil
+        guard let entry = exercise.template.catalogEntry, let bw = bodyweightKg,
+              let score = StrengthEngine.score(of: set, entry: entry, bodyweightKg: bw) else { return nil }
+        let templateId = exercise.template.id
+        if rankBestCache[templateId] == nil {
+            rankBestCache[templateId] = (try? db.bestRankScore(templateId: templateId, excludingWorkout: bundle?.workout.id)) ?? 0
+        }
+        let todayBest = earlier.compactMap { StrengthEngine.score(of: $0, entry: entry, bodyweightKg: bw) }.max() ?? 0
+        let before = max(rankBestCache[templateId] ?? 0, todayBest)
+        guard before > 0, let oldRank = StrengthEngine.rank(score: before),
+              let newRank = StrengthEngine.rank(score: score), oldRank < newRank else { return nil }
+        liveRankUps[set.id] = newRank
+        return had == newRank ? nil : newRank
     }
 
     private func indices(of setId: String) -> (Int, Int)? {

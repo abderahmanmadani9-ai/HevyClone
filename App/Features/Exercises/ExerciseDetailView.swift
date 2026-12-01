@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import PhotosUI
 
-/// S19: one exercise's progress chart, personal records and history.
+/// S19: one exercise's picture, rank, progress chart, personal records and history.
 struct ExerciseDetailView: View {
     let templateId: String
     @Environment(WorkoutSession.self) private var session
@@ -30,6 +30,8 @@ struct ExerciseDetailView: View {
     @State private var missing = false
     @State private var photoItem: PhotosPickerItem?
     @State private var photoVersion = 0
+    @State private var mediaFrame = 0
+    @State private var rankBest: Double?
 
     var body: some View {
         ScrollView {
@@ -94,8 +96,10 @@ struct ExerciseDetailView: View {
         stats = try? session.db.exerciseStats(templateId: templateId)
         missing = stats == nil
         pinnedNote = stats?.template.pinnedNote ?? ""
-        if let stats, metric == nil || !Metric.options(for: stats.template.type).contains(metric!) {
-            metric = Metric.options(for: stats.template.type).first
+        rankBest = stats?.template.isRanked == true ? (try? session.db.bestRankScore(templateId: templateId, excludingWorkout: nil)) : nil
+        if let stats {
+            let options = Metric.options(for: stats.template.type, mode: stats.template.weightInputMode)
+            if metric == nil || !options.contains(metric!) { metric = options.first }
         }
     }
 
@@ -103,15 +107,17 @@ struct ExerciseDetailView: View {
 
     private func header(_ stats: ExerciseStats) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            if let image = ExercisePhotos.image(for: stats.template) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
-                    .id(photoVersion)
-                    .accessibilityLabel(String(localized: "Photo of \(stats.template.title)"))
+            ExerciseMediaFrame(template: stats.template, frameIndex: mediaFrame)
+                .id(photoVersion)
+            if ExerciseMedia.frames(for: stats.template).count > 1 {
+                Picker("Position", selection: $mediaFrame) {
+                    Text("Start").tag(0)
+                    Text("End").tag(1)
+                }
+                .pickerStyle(.segmented)
+            }
+            if stats.template.isRanked {
+                rankRow
             }
             HStack {
                 PhotosPicker(selection: $photoItem, matching: .images) {
@@ -156,6 +162,25 @@ struct ExerciseDetailView: View {
         .card()
     }
 
+    /// The exercise's rank from its best set ever, scored against the body weight of that workout.
+    private var rankRow: some View {
+        let rank = rankBest.flatMap { StrengthEngine.rank(score: $0) }
+        return HStack(spacing: Space.sm) {
+            RankBadge(rank: rank, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(rank?.label ?? String(localized: "Unranked"))
+                    .font(TypeScale.label)
+                    .foregroundStyle(rank?.tier.mainColor ?? Palette.textMuted)
+                Text(rankBest.map { String(localized: "Score \(Int($0.rounded()))") } ?? String(localized: "Log a working set to get ranked."))
+                    .font(TypeScale.xs)
+                    .foregroundStyle(Palette.textMuted)
+            }
+            Spacer()
+        }
+        .padding(.vertical, Space.xxs)
+        .accessibilityElement(children: .combine)
+    }
+
     private func savePin() {
         try? session.db.setPinnedNote(pinnedNote, forTemplate: templateId)
     }
@@ -169,7 +194,7 @@ struct ExerciseDetailView: View {
     // MARK: Summary
 
     private func summary(_ stats: ExerciseStats) -> some View {
-        let options = Metric.options(for: stats.template.type)
+        let options = Metric.options(for: stats.template.type, mode: stats.template.weightInputMode)
         let current = metric ?? options.first ?? .heaviestWeight
         let points = chartPoints(stats, metric: current)
         return VStack(alignment: .leading, spacing: Space.sm) {
@@ -226,7 +251,8 @@ struct ExerciseDetailView: View {
         let from = range.start
         return stats.sessions.compactMap { s in
             if let from, s.date < from { return nil }
-            guard let v = metric.value(of: s.sets.filter { $0.type != .warmup }, type: stats.template.type) else { return nil }
+            guard let v = metric.value(of: s.sets.filter { $0.type != .warmup }, type: stats.template.type,
+                                       profile: stats.template.loadProfile, bodyweightKg: s.bodyweightKg) else { return nil }
             return Point(id: s.workoutId, date: s.date, value: metric.display(v, session.settings),
                          isRecord: recordWorkouts.contains(s.workoutId))
         }
@@ -306,7 +332,7 @@ struct ExerciseDetailView: View {
                         Text(s.date.formatted(date: .abbreviated, time: .shortened))
                             .font(TypeScale.xs).foregroundStyle(Palette.textMuted)
                         ForEach(s.sets) { set in
-                            Text(SetDescription.text(set, type: stats.template.type, settings: session.settings))
+                            Text(SetDescription.text(set, type: stats.template.type, settings: session.settings, mode: stats.template.weightInputMode))
                                 .font(TypeScale.numeric)
                                 .foregroundStyle(set.type == .warmup ? Palette.textMuted : Palette.text)
                         }
@@ -324,7 +350,10 @@ struct ExerciseDetailView: View {
 enum Metric: Hashable {
     case heaviestWeight, oneRepMax, bestSetVolume, sessionVolume, mostReps, sessionReps, bestTime, distance
 
-    static func options(for type: ExerciseType) -> [Metric] {
+    static func options(for type: ExerciseType, mode: WeightInputMode = .total) -> [Metric] {
+        if mode == .bodyweightPlusAdded && type.fields.contains(.reps) {
+            return [.oneRepMax, .mostReps, .heaviestWeight, .sessionReps]
+        }
         switch type {
         case .weightReps: return [.heaviestWeight, .oneRepMax, .bestSetVolume, .sessionVolume]
         case .repsOnly, .bodyweightReps, .bodyweightAssistedReps: return [.mostReps, .sessionReps]
@@ -362,17 +391,30 @@ enum Metric: Hashable {
     }
 
     /// The session's value in storage units (kg, reps, seconds, metres), or nil if it has none.
-    func value(of sets: [WorkoutSet], type: ExerciseType) -> Double? {
+    /// 1RM and volumes use the effective load (per hand × 2, body weight + added load).
+    func value(of sets: [WorkoutSet], type: ExerciseType, profile: LoadProfile = .total,
+               bodyweightKg: Double? = nil) -> Double? {
         func maxOf(_ f: (WorkoutSet) -> Double?) -> Double? { sets.compactMap(f).max() }
+        func load(_ s: WorkoutSet) -> Double? {
+            guard let l = StrengthEngine.effectiveLoad(weightKg: s.weightKg, profile: profile, bodyweightKg: bodyweightKg),
+                  l > 0 else { return nil }
+            return l
+        }
         switch self {
         case .heaviestWeight: return maxOf { ($0.weightKg ?? 0) > 0 ? $0.weightKg : nil }
-        case .oneRepMax: return maxOf { s in s.weightKg.flatMap { w in s.reps.flatMap { Metrics.estimatedOneRepMax(weightKg: w, reps: $0) } } }
+        case .oneRepMax: return maxOf { s in
+                guard let l = load(s), let r = s.reps else { return nil }
+                return Metrics.estimatedOneRepMax(weightKg: l, reps: r, rir: StrengthEngine.rir(fromRPE: s.rpe))
+            }
         case .bestSetVolume: return maxOf { s in
-                guard let w = s.weightKg, w > 0, let r = s.reps, r > 0 else { return nil }
-                return w * Double(r)
+                guard let l = load(s), let r = s.reps, r > 0 else { return nil }
+                return l * Double(r)
             }
         case .sessionVolume:
-            let v = Metrics.volume(of: sets)
+            let v = sets.reduce(0.0) { acc, s in
+                guard let l = load(s), let r = s.reps, r > 0 else { return acc }
+                return acc + l * Double(r)
+            }
             return v > 0 ? v : nil
         case .mostReps: return maxOf { $0.reps.map(Double.init) }
         case .sessionReps:
@@ -412,12 +454,15 @@ enum Metric: Hashable {
 
 /// "100 kg × 5", "1:30", "W 40 kg × 10" for read-only set lists.
 enum SetDescription {
-    static func text(_ s: WorkoutSet, type: ExerciseType, settings: AppSettings) -> String {
+    static func text(_ s: WorkoutSet, type: ExerciseType, settings: AppSettings, mode: WeightInputMode = .total) -> String {
         var parts: [String] = []
         for field in type.fields {
             switch field {
             case .weight:
-                if let kg = s.weightKg { parts.append((type.isAssisted ? "−" : "") + Format.weight(abs(kg), unit: settings.weightUnit)) }
+                if let kg = s.weightKg {
+                    let sign = mode == .bodyweightPlusAdded ? (kg > 0 ? "+" : kg < 0 ? "−" : "") : (type.isAssisted ? "−" : "")
+                    parts.append(sign + Format.weight(abs(kg), unit: settings.weightUnit))
+                }
             case .reps:
                 if let r = s.reps { parts.append("\(r) reps") }
             case .distance:

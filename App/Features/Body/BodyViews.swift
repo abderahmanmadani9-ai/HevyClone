@@ -206,7 +206,7 @@ struct MeasurementEditor: View {
     }
 }
 
-/// Height, age and sex for BMI and the profile.
+/// Height and age for BMI and the profile (ranks use male standards only, so there is no sex setting).
 struct ProfileDetailsView: View {
     @Environment(WorkoutSession.self) private var session
 
@@ -229,16 +229,8 @@ struct ProfileDetailsView: View {
                         Text(String(y)).tag(y)
                     }
                 }
-                Picker("Sex", selection: Binding(
-                    get: { session.settings.sex },
-                    set: { s in update { $0.sex = s } })) {
-                    Text("Not set").tag(Sex?.none)
-                    Text("Male").tag(Sex?.some(.male))
-                    Text("Female").tag(Sex?.some(.female))
-                    Text("Other").tag(Sex?.some(.other))
-                }
             } footer: {
-                Text("Used for your BMI and profile. Your weight comes from your latest body entry. Stored only on this iPhone.")
+                Text("Used for your BMI and profile. Your weight comes from your latest body entry; ranks use the body weight confirmed at the end of each workout. Stored only on this iPhone.")
             }
         }
         .tint(Palette.accent)

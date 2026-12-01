@@ -1,12 +1,16 @@
 import SwiftUI
 
-enum AppTab: Hashable { case workout, history, profile }
+enum AppTab: Hashable { case home, ranks, history, profile }
 
-/// The app shell: three tabs, the live workout as a full-screen cover, toasts on top.
+/// The app shell: status header, four tabs with the + button in the middle of the bar,
+/// the live workout as a full-screen cover, toasts on top.
 struct RootView: View {
     @Environment(WorkoutSession.self) private var session
-    @State private var tab: AppTab = .workout
+    @State private var tab: AppTab = .home
     @State private var toast: String?
+    @State private var showCalculator = false
+    @State private var showStartMenu = false
+    @State private var startRoutines: [RoutineCard] = []
     @State private var summary: TemplateRoute?
     @State private var onboarding = false
     @State private var askIdle = false
@@ -16,16 +20,46 @@ struct RootView: View {
         @Bindable var session = session
         TabView(selection: $tab) {
             NavigationStack { WorkoutHomeView() }
-                .tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }
-                .tag(AppTab.workout)
+                .toolbar(.hidden, for: .tabBar)
+                .tag(AppTab.home)
+            NavigationStack { RanksView() }
+                .toolbar(.hidden, for: .tabBar)
+                .tag(AppTab.ranks)
             NavigationStack { HistoryListView() }
-                .tabItem { Label("History", systemImage: "clock.arrow.circlepath") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.history)
             NavigationStack { ProfileView() }
-                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.profile)
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StatusHeader(onAvatar: { tab = .profile }, onCalculator: { showCalculator = true })
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            MainTabBar(tab: $tab, workoutRunning: session.bundle != nil, onPlus: plusTapped)
+        }
         .tint(Palette.accent)
+        .sheet(isPresented: $showCalculator) {
+            NavigationStack {
+                RankCalculatorView()
+                    .navigationTitle("Rank calculator")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showCalculator = false } }
+                    }
+            }
+            .environment(session)
+        }
+        .confirmationDialog("Start a workout", isPresented: $showStartMenu, titleVisibility: .visible) {
+            Button("Empty workout") { session.startEmptyWorkout() }
+            ForEach(startRoutines.prefix(6)) { card in
+                Button(card.routine.title) { session.startRoutine(card.routine.id) }
+            }
+            if !startRoutines.isEmpty {
+                Button("All routines…") { tab = .home }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
         .preferredColorScheme(colorScheme)
         .fullScreenCover(isPresented: $session.isPresented, onDismiss: {
             // Just saved: show the summary (S15) once the workout screen is gone.
@@ -83,6 +117,16 @@ struct RootView: View {
 }
 
 extension RootView {
+    /// The + button: back to the running workout, else start one (empty or from a routine).
+    private func plusTapped() {
+        if session.bundle != nil {
+            session.isPresented = true
+        } else {
+            startRoutines = ((try? session.db.routineSections()) ?? []).flatMap(\.routines)
+            showStartMenu = true
+        }
+    }
+
     private func checkIdle() {
         guard session.looksAbandoned, !askIdle, !onboarding else { return }
         session.isPresented = false

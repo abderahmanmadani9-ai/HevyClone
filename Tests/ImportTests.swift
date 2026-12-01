@@ -23,14 +23,14 @@ final class ImportTests: XCTestCase {
     }
 
     func testExportThenImportRestoresEverything() throws {
-        let source = try AppDatabase.inMemory()
+        let source = try AppDatabase.testDatabase()
         try log(source, [("barbell_bench_press", 100, 5, nil), ("barbell_bench_press", 105, 3, nil), ("plank", nil, nil, 60)],
                 daysAgo: 3, title: "Push, heavy")
-        try log(source, [("back_squat", 120, 5, nil)], daysAgo: 1, title: "Legs")
+        try log(source, [("barbell_back_squat", 120, 5, nil)], daysAgo: 1, title: "Legs")
         let url = try source.exportCSV(settings: .defaults)
         let text = try String(contentsOf: url, encoding: .utf8)
 
-        let fresh = try AppDatabase.inMemory()
+        let fresh = try AppDatabase.testDatabase()
         let summary = try fresh.importCSV(text)
         XCTAssertEqual(summary.workoutsImported, 2)
         XCTAssertEqual(summary.setsImported, 4)
@@ -56,13 +56,13 @@ final class ImportTests: XCTestCase {
     }
 
     func testPoundExportsAreConvertedBack() throws {
-        let source = try AppDatabase.inMemory()
-        try log(source, [("deadlift", WeightUnit.lbs.toKg(315), 3, nil)], daysAgo: 2, title: "Pull")
+        let source = try AppDatabase.testDatabase()
+        try log(source, [("barbell_deadlift", WeightUnit.lbs.toKg(315), 3, nil)], daysAgo: 2, title: "Pull")
         var settings = AppSettings.defaults
         settings.weightUnit = .lbs
         let text = try String(contentsOf: try source.exportCSV(settings: settings), encoding: .utf8)
         XCTAssertTrue(text.contains("weight_lb"))
-        let fresh = try AppDatabase.inMemory()
+        let fresh = try AppDatabase.testDatabase()
         try fresh.importCSV(text)
         let w = try XCTUnwrap(try fresh.finishedWorkouts().first)
         let set = try XCTUnwrap(try fresh.workoutDetail(id: w.id)?.allSets.first)
@@ -76,7 +76,7 @@ final class ImportTests: XCTestCase {
         "Morning Push","30 Nov 2026, 07:30","30 Nov 2026, 08:30","","Bench Press (Barbell)","","",1,"normal",100,5,,,8.5
         "Morning Push","30 Nov 2026, 07:30","30 Nov 2026, 08:30","","Zottman Curl (Dumbbell)","","",0,"normal",12,10,,,
         """
-        let db = try AppDatabase.inMemory()
+        let db = try AppDatabase.testDatabase()
         let s = try db.importCSV(csv)
         XCTAssertEqual(s.workoutsImported, 1)
         XCTAssertEqual(s.setsImported, 3)
@@ -88,7 +88,7 @@ final class ImportTests: XCTestCase {
     }
 
     func testRejectsAFileThatIsNotAnExport() throws {
-        let db = try AppDatabase.inMemory()
+        let db = try AppDatabase.testDatabase()
         XCTAssertThrowsError(try db.importCSV("name,age\nbob,3\n"))
         XCTAssertEqual(try db.finishedWorkoutCount(), 0)
     }

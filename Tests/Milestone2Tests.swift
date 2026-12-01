@@ -6,7 +6,7 @@ final class Milestone2Tests: XCTestCase {
     var db: AppDatabase!
 
     override func setUpWithError() throws {
-        db = try AppDatabase.inMemory()
+        db = try AppDatabase.testDatabase()
     }
 
     // MARK: Helpers
@@ -86,11 +86,13 @@ final class Milestone2Tests: XCTestCase {
     func testFrenchAliasesAndMovementFirstNames() throws {
         XCTAssertTrue(try db.exercises(matching: "développé couché").contains { $0.id == "barbell_bench_press" })
         XCTAssertTrue(try db.exercises(matching: "bench press barbell").contains { $0.id == "barbell_bench_press" })
-        XCTAssertEqual(try db.exercise(id: "barbell_bench_press")?.title, "Bench Press (Barbell)")
+        XCTAssertEqual(try db.exercise(id: "barbell_bench_press")?.title, "Barbell Bench Press")
+        XCTAssertTrue(try db.exercises(matching: "souleve de terre").contains { $0.id == "barbell_deadlift" })
+        XCTAssertTrue(try db.exercises(matching: "squat (barbell)").contains { $0.id == "barbell_back_squat" }, "old title still finds it")
         XCTAssertNil(try db.exercise(id: "arnold_press"), "removed from the library")
     }
 
-    func testRetiredBuiltInExercisesAreArchivedWhenUsedAndDeletedOtherwise() throws {
+    func testRetiredBuiltInExercisesBecomeCustomWhenUsedAndAreDeletedOtherwise() throws {
         try db.writer.write { db in
             let now = Date()
             for id in ["retired_used", "retired_unused"] {
@@ -101,7 +103,10 @@ final class Milestone2Tests: XCTestCase {
         }
         try logWorkout("retired_used", [(50, 5)], daysAgo: 1)
         try db.writer.write { db in try Seed.sync(db) }
-        XCTAssertNotNil(try db.exercise(id: "retired_used")?.archivedAt, "kept for history, hidden from search")
+        let kept = try XCTUnwrap(try db.exercise(id: "retired_used"))
+        XCTAssertTrue(kept.isCustom, "kept for history as your own exercise")
+        XCTAssertFalse(kept.isRanked)
+        XCTAssertNil(kept.archivedAt, "still in the library")
         XCTAssertNil(try db.exercise(id: "retired_unused"))
         XCTAssertEqual(try db.finishedWorkouts().first?.exerciseNames, ["retired_used"])
     }
@@ -176,7 +181,7 @@ final class Milestone2Tests: XCTestCase {
 
     func testDeletingAFolderKeepsItsRoutines() throws {
         let folder = try db.createFolder(title: "Legs")
-        let squat = try XCTUnwrap(try db.exercise(id: "back_squat"))
+        let squat = try XCTUnwrap(try db.exercise(id: "barbell_back_squat"))
         let id = try db.saveRoutine(RoutineDraft(title: "Leg day", folderId: folder.id,
                                                   exercises: [RoutineDraft.Exercise(template: squat, sets: [RoutineDraft.Set()])]))
         try db.deleteFolder(id: folder.id)
@@ -186,7 +191,7 @@ final class Milestone2Tests: XCTestCase {
     // MARK: Editing a finished workout
 
     func testEditingThenCancellingRestoresTheWorkout() throws {
-        let id = try logWorkout("deadlift", [(140, 5), (150, 3)], daysAgo: 1)
+        let id = try logWorkout("barbell_deadlift", [(140, 5), (150, 3)], daysAgo: 1)
         let session = WorkoutSession(db: db, editing: id)
         XCTAssertTrue(session.isEditing)
         var first = try XCTUnwrap(session.bundle?.exercises[0].sets[0])
@@ -201,8 +206,8 @@ final class Milestone2Tests: XCTestCase {
     }
 
     func testEditingThenSavingRecomputesRecords() throws {
-        try logWorkout("deadlift", [(140, 5)], daysAgo: 3)
-        let id = try logWorkout("deadlift", [(150, 5)], daysAgo: 1)
+        try logWorkout("barbell_deadlift", [(140, 5)], daysAgo: 3)
+        let id = try logWorkout("barbell_deadlift", [(150, 5)], daysAgo: 1)
         XCTAssertFalse(try db.records(forWorkout: id).isEmpty)
         let session = WorkoutSession(db: db, editing: id)
         var s = try XCTUnwrap(session.bundle?.exercises[0].sets[0])

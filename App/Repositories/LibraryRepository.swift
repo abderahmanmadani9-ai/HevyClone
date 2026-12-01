@@ -50,4 +50,9 @@ extension AppDatabase {
     func exerciseCount() throws -> Int {
         try writer.read { db in try ExerciseTemplate.fetchCount(db) }
     }
+
+    /// Puts the 40 ranked exercises back as shipped. History, custom exercises, notes and photos stay.
+    func resetExerciseLibrary() throws {
+        try writer.write { db in try Seed.resetLibrary(db) }
+    }
 }

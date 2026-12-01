@@ -145,9 +145,17 @@ struct ExerciseTemplate: Codable, FetchableRecord, PersistableRecord, Identifiab
     var searchKey: String
     var createdAt: Date
     var updatedAt: Date
+    /// How the typed weight becomes the scored load (ranked catalogue; custom exercises: total).
+    var weightInputMode: WeightInputMode = .total
+    var bwMultiplier: Double = 0
+    /// Scored against the strength standards (built-in catalogue exercises only).
+    var isRanked: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case id, title, type, equipment, instructions
+        case weightInputMode = "weight_input_mode"
+        case bwMultiplier = "bw_multiplier"
+        case isRanked = "is_ranked"
         case primaryMuscle = "primary_muscle"
         case isCustom = "is_custom"
         case pinnedNote = "pinned_note"
@@ -157,6 +165,19 @@ struct ExerciseTemplate: Codable, FetchableRecord, PersistableRecord, Identifiab
         case searchKey = "search_key"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+    }
+
+    var loadProfile: LoadProfile { LoadProfile(mode: weightInputMode, bwMultiplier: bwMultiplier) }
+
+    /// Rest timer for a new set of this exercise: the one you chose by hand (0 = off), else the
+    /// catalogue's default for ranked exercises, else the app default.
+    func defaultRest(_ settings: AppSettings?) -> Int? {
+        restSeconds ?? catalogEntry?.defaultRestSeconds ?? settings?.defaultRestSeconds
+    }
+
+    /// Standards and muscles when this is a ranked catalogue exercise.
+    var catalogEntry: StrengthCatalog.Entry? {
+        isRanked ? StrengthCatalog.shared.entry(id) : nil
     }
 
     static func searchKey(for title: String) -> String {
@@ -190,9 +211,12 @@ struct Workout: Codable, FetchableRecord, PersistableRecord, Identifiable, Hasha
     var restExerciseId: String?
     var createdAt: Date
     var updatedAt: Date
+    /// Body weight confirmed when the workout was saved; ranked scores of this workout use it.
+    var bodyweightKg: Double? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, title
+        case bodyweightKg = "bodyweight_kg"
         case routineId = "routine_id"
         case notes = "description"
         case startTime = "start_time"

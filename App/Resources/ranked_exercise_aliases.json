@@ -1,0 +1,227 @@
+{
+ "legacyIds": {
+  "incline_dumbbell_press": "incline_dumbbell_bench_press",
+  "cable_crossover": "cable_fly",
+  "low_to_high_cable_fly": "cable_fly",
+  "deadlift": "barbell_deadlift",
+  "one_arm_dumbbell_row": "single_arm_dumbbell_row",
+  "overhead_press": "barbell_overhead_press",
+  "back_squat": "barbell_back_squat",
+  "front_squat": "barbell_front_squat",
+  "triceps_pushdown": "cable_triceps_pushdown",
+  "rope_pushdown": "cable_triceps_pushdown",
+  "skull_crusher": "ez_bar_skullcrusher",
+  "wrist_curl": "dumbbell_wrist_curl",
+  "weighted_pull_up": "pull_up",
+  "assisted_pull_up": "pull_up",
+  "weighted_dip": "chest_dip",
+  "assisted_dip": "chest_dip"
+ },
+ "aliases": {
+  "barbell_bench_press": [
+   "Bench Press (Barbell)",
+   "developpe couche",
+   "developpe couche barre",
+   "bench",
+   "dc",
+   "flat bench"
+  ],
+  "incline_barbell_bench_press": [
+   "Incline Bench Press (Barbell)",
+   "developpe incline",
+   "developpe incline barre"
+  ],
+  "dumbbell_bench_press": [
+   "Bench Press (Dumbbell)",
+   "developpe couche halteres",
+   "db bench"
+  ],
+  "incline_dumbbell_bench_press": [
+   "Incline Bench Press (Dumbbell)",
+   "developpe incline halteres"
+  ],
+  "cable_fly": [
+   "Cable Fly (Crossover)",
+   "ecarte poulie",
+   "vis a vis",
+   "cable crossover",
+   "Cable Fly (Low to High)",
+   "ecarte poulie basse"
+  ],
+  "chest_dip": [
+   "Dip (Chest)",
+   "dips",
+   "dips pectoraux",
+   "Dip (Weighted)",
+   "dips lestes",
+   "Dip (Assisted)",
+   "dips assistes"
+  ],
+  "barbell_deadlift": [
+   "Deadlift (Barbell)",
+   "souleve de terre",
+   "sdt",
+   "deadlift conventionnel"
+  ],
+  "pull_up": [
+   "traction",
+   "tractions pronation",
+   "Pull-Up (Weighted)",
+   "tractions lestees",
+   "Pull-Up (Assisted)",
+   "tractions assistees"
+  ],
+  "chin_up": [
+   "traction supination",
+   "tractions supination"
+  ],
+  "lat_pulldown": [
+   "Lat Pulldown (Cable)",
+   "tirage vertical",
+   "tirage poitrine",
+   "tirage nuque"
+  ],
+  "barbell_row": [
+   "Bent Over Row (Barbell)",
+   "rowing barre",
+   "rowing buste penche"
+  ],
+  "seated_cable_row": [
+   "Seated Row (Cable)",
+   "tirage horizontal",
+   "rowing poulie",
+   "low row"
+  ],
+  "single_arm_dumbbell_row": [
+   "Single-Arm Row (Dumbbell)",
+   "rowing haltere",
+   "rowing un bras"
+  ],
+  "t_bar_row": [
+   "rowing t",
+   "rowing barre t"
+  ],
+  "barbell_overhead_press": [
+   "Overhead Press (Barbell)",
+   "developpe militaire",
+   "ohp",
+   "military press"
+  ],
+  "seated_dumbbell_shoulder_press": [
+   "Shoulder Press (Dumbbell)",
+   "developpe epaules halteres",
+   "developpe assis"
+  ],
+  "dumbbell_lateral_raise": [
+   "Lateral Raise (Dumbbell)",
+   "elevations laterales",
+   "elevation laterale"
+  ],
+  "cable_lateral_raise": [
+   "Lateral Raise (Cable)",
+   "elevations laterales poulie"
+  ],
+  "face_pull": [
+   "Face Pull (Cable)",
+   "tirage visage"
+  ],
+  "reverse_pec_deck": [
+   "Rear Delt Fly (Machine)",
+   "oiseau machine"
+  ],
+  "barbell_back_squat": [
+   "Squat (Barbell)",
+   "squat",
+   "back squat",
+   "squat barre"
+  ],
+  "barbell_front_squat": [
+   "Front Squat (Barbell)",
+   "squat avant"
+  ],
+  "leg_press": [
+   "Leg Press (Machine)",
+   "presse a cuisses",
+   "presse jambes"
+  ],
+  "bulgarian_split_squat": [
+   "Bulgarian Split Squat (Dumbbell)",
+   "fentes bulgares",
+   "split squat"
+  ],
+  "romanian_deadlift": [
+   "Romanian Deadlift (Barbell)",
+   "rdl",
+   "souleve de terre roumain"
+  ],
+  "leg_extension": [
+   "Leg Extension (Machine)",
+   "extension quadriceps"
+  ],
+  "seated_leg_curl": [
+   "Seated Leg Curl (Machine)",
+   "leg curl assis",
+   "ischios assis"
+  ],
+  "barbell_hip_thrust": [
+   "Hip Thrust (Barbell)",
+   "hip thrust",
+   "releve de bassin"
+  ],
+  "standing_calf_raise": [
+   "Standing Calf Raise (Machine)",
+   "mollets debout",
+   "extension mollets"
+  ],
+  "barbell_curl": [
+   "Bicep Curl (Barbell)",
+   "curl barre",
+   "curl biceps"
+  ],
+  "dumbbell_curl": [
+   "Bicep Curl (Dumbbell)",
+   "curl halteres"
+  ],
+  "incline_dumbbell_curl": [
+   "Incline Curl (Dumbbell)",
+   "curl incline"
+  ],
+  "hammer_curl": [
+   "Hammer Curl (Dumbbell)",
+   "curl marteau"
+  ],
+  "cable_triceps_pushdown": [
+   "Triceps Pushdown (Cable)",
+   "extension triceps poulie",
+   "pushdown",
+   "Triceps Pushdown (Rope)",
+   "extension triceps corde"
+  ],
+  "overhead_cable_triceps_extension": [
+   "Overhead Triceps Extension (Cable)",
+   "extension triceps nuque poulie"
+  ],
+  "ez_bar_skullcrusher": [
+   "Skull Crusher (EZ Bar)",
+   "barre au front",
+   "extension triceps couche"
+  ],
+  "close_grip_bench_press": [
+   "Close-Grip Bench Press (Barbell)",
+   "developpe couche prise serree"
+  ],
+  "cable_crunch": [
+   "Cable Crunch (Kneeling)",
+   "crunch poulie"
+  ],
+  "barbell_shrug": [
+   "Shrug (Barbell)",
+   "haussement epaules",
+   "shrugs"
+  ],
+  "dumbbell_wrist_curl": [
+   "Wrist Curl (Dumbbell)",
+   "flexion poignets"
+  ]
+ }
+}

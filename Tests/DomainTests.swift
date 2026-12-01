@@ -40,8 +40,10 @@ final class DomainTests: XCTestCase {
 
     func testEpleyOneRepMax() throws {
         XCTAssertEqual(try XCTUnwrap(Metrics.estimatedOneRepMax(weightKg: 100, reps: 5)), 116.666, accuracy: 0.01)
-        XCTAssertEqual(Metrics.estimatedOneRepMax(weightKg: 100, reps: 1), 100)
-        XCTAssertNil(Metrics.estimatedOneRepMax(weightKg: 100, reps: 13))
+        // Same formula as the ranks: 1 rep is not the weight itself, high reps are capped at 30.
+        XCTAssertEqual(try XCTUnwrap(Metrics.estimatedOneRepMax(weightKg: 100, reps: 1)), 103.333, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(Metrics.estimatedOneRepMax(weightKg: 100, reps: 13)), 143.333, accuracy: 0.01)
+        XCTAssertEqual(Metrics.estimatedOneRepMax(weightKg: 100, reps: 45), 200)
         XCTAssertNil(Metrics.estimatedOneRepMax(weightKg: 0, reps: 5))
     }
 

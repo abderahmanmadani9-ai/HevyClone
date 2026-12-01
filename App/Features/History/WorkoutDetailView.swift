@@ -147,7 +147,7 @@ struct WorkoutDetailView: View {
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { _, set in
                 HStack(spacing: Space.sm) {
                     SetTypeChip(type: set.type, number: number(of: set, in: exercise))
-                    Text(SetDescription.text(set, type: exercise.template.type, settings: session.settings)
+                    Text(SetDescription.text(set, type: exercise.template.type, settings: session.settings, mode: exercise.template.weightInputMode)
                             .replacingOccurrences(of: "^[WFD]  ", with: "", options: .regularExpression))
                         .font(TypeScale.numeric)
                         .foregroundStyle(Palette.text)

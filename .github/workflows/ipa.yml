@@ -31,6 +31,11 @@ jobs:
           python3 replica/design/gen_tokens.py
           git diff --exit-code -- App/DesignSystem/Tokens.swift replica/design/tokens.css
 
+      - name: Check MISSING_ASSETS.md is current
+        run: |
+          python3 replica/tools/missing_assets.py
+          git diff --exit-code -- MISSING_ASSETS.md
+
       - name: Generate Xcode project
         run: xcodegen generate
 

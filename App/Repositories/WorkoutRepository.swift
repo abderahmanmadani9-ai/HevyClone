@@ -139,7 +139,7 @@ extension AppDatabase {
                     guard let template = try ExerciseTemplate.fetchOne(db, key: planned.templateId) else { continue }
                     let item = WorkoutExercise(id: newID(), workoutId: w.id, exerciseTemplateId: planned.templateId,
                                                position: i, supersetGroup: planned.supersetGroup,
-                                               restSeconds: planned.restSeconds ?? template.restSeconds ?? settings?.defaultRestSeconds,
+                                               restSeconds: planned.restSeconds ?? template.defaultRest(settings),
                                                notes: planned.notes)
                     try item.insert(db)
                     if planned.sets.isEmpty {
@@ -175,7 +175,7 @@ extension AppDatabase {
                 guard let template = try ExerciseTemplate.fetchOne(db, key: templateId) else { continue }
                 let item = WorkoutExercise(id: newID(), workoutId: workoutId, exerciseTemplateId: templateId,
                                            position: position, supersetGroup: nil,
-                                           restSeconds: template.restSeconds ?? settings?.defaultRestSeconds,
+                                           restSeconds: template.defaultRest(settings),
                                            notes: nil)
                 try item.insert(db)
                 try Self.insertStartingSets(db, for: item, before: w.startTime)
@@ -193,7 +193,7 @@ extension AppDatabase {
             let settings = try AppSettings.fetchOne(db, key: 1)
             try WorkoutSet.filter(Column("workout_exercise_id") == exerciseId).deleteAll(db)
             item.exerciseTemplateId = templateId
-            item.restSeconds = template.restSeconds ?? settings?.defaultRestSeconds
+            item.restSeconds = template.defaultRest(settings)
             try item.update(db)
             try Self.insertStartingSets(db, for: item, before: w.startTime)
             try Self.touch(db, item.workoutId)
@@ -271,10 +271,11 @@ extension AppDatabase {
 
     /// Saves a workout (a running one, or a finished one after editing): drops unticked sets and
     /// empty exercises, closes it, recomputes records. `alsoRecompute` names exercises that were
-    /// removed while editing. Returns how many records this workout holds.
+    /// removed while editing. `bodyweightKg`, when given, is kept on the workout (its ranked scores
+    /// use it) and becomes the weigh-in of that day. Returns how many records this workout holds.
     @discardableResult
     func finishWorkout(id: String, title: String, notes: String?, start: Date, end: Date,
-                       alsoRecompute: Set<String> = []) throws -> Int {
+                       bodyweightKg: Double? = nil, alsoRecompute: Set<String> = []) throws -> Int {
         try writer.write { db in
             guard var w = try Workout.fetchOne(db, key: id) else { throw WorkoutError.notFound }
             let completed = try Int.fetchOne(db, sql: """
@@ -303,6 +304,15 @@ extension AppDatabase {
             w.restEndsAt = nil
             w.restExerciseId = nil
             w.updatedAt = Date()
+            if let bw = bodyweightKg, bw > 0 {
+                w.bodyweightKg = bw
+                try db.execute(sql: """
+                    INSERT INTO body_measurement (date, weight_kg, created_at, updated_at) VALUES (?, ?, ?, ?)
+                    ON CONFLICT(date) DO UPDATE SET weight_kg = excluded.weight_kg, updated_at = excluded.updated_at
+                    """, arguments: [BodyMeasurement.key(for: start), bw, Date(), Date()])
+            } else if w.bodyweightKg == nil {
+                w.bodyweightKg = try Double.fetchOne(db, sql: "SELECT weight_kg FROM body_measurement WHERE weight_kg IS NOT NULL ORDER BY date DESC LIMIT 1")
+            }
             try w.update(db)
 
             let templates = try String.fetchAll(db, sql: "SELECT DISTINCT exercise_template_id FROM workout_exercise WHERE workout_id = ?",

@@ -61,3 +61,16 @@ Milestone 2 CI: passed first time (27 tests), Forge IPA built.
 | S18 Calendar + F11 past workouts | 2026-11-30 | done | year view | Cancel must delete a new past workout; empty ones cleaned at launch |
 | S20 Statistics | 2026-11-30 | done | body map (could) | — |
 | S22 Settings (full) + F14 CSV export | 2026-11-30 | done | sound volume levels | — |
+
+## Ranked module, Phase 1: 2026-12-01
+
+Plan and decisions: [ranked-phase1.md](ranked-phase1.md). Written on Windows without a compiler: first verified by the "Build IPA" workflow.
+
+| piece | date | status | missing | harder than expected |
+| --- | --- | --- | --- | --- |
+| StrengthEngine (load, capped Epley, score, 9 tiers, LP, muscles, GSR) | 2026-12-01 | done, not compiled yet | — | division bounds at 33.333 / 66.667 need exact float handling; test values come from `strength_reference.py` |
+| Library: 179 → 40 ranked exercises (migration v4) | 2026-12-01 | done, not compiled yet | — | old ids merged (history, routines, notes); used leftovers become custom; renamed photos follow |
+| Records and 1RM on effective load | 2026-12-01 | done, not compiled yet | — | pull-ups/dips reuse the assisted set type, so the sign of the typed weight had to follow the input mode |
+| Logger: body weight on save, rank-up banner, catalogue rest | 2026-12-01 | done, not compiled yet | celebration screen (Phase 2) | — |
+| ExerciseMediaFrame, fallback figure, MISSING_ASSETS.md | 2026-12-01 | done, not compiled yet | the 120 illustrations themselves | — |
+| Status header, tab bar with + button, Ranks (Your Rank, Bodygraph list, Calculator) | 2026-12-01 | done, not compiled yet | SVG body graph, XP/level, daily streak (Phase 2) | — |

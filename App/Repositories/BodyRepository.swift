@@ -79,17 +79,17 @@ extension AppDatabase {
         }
     }
 
-    /// Best estimated 1RM per exercise for the lifts you train most (weight × reps only).
+    /// Best estimated 1RM (effective load) per exercise for the lifts you train most (weight × reps only).
     func topLifts(limit: Int = 5) throws -> [LiftStrength] {
         try writer.read { db in
             let rows = try Row.fetchAll(db, sql: """
-                SELECT t.id, t.title, s.weight_kg, s.reps
+                SELECT t.id, t.title, t.weight_input_mode, t.bw_multiplier, s.weight_kg, s.reps, s.rpe
                 FROM workout_set s
                 JOIN workout_exercise e ON e.id = s.workout_exercise_id
                 JOIN workout w ON w.id = e.workout_id
                 JOIN exercise_template t ON t.id = e.exercise_template_id
                 WHERE w.is_in_progress = 0 AND s.completed = 1 AND s.type != 'warmup'
-                  AND t.type = 'weight_reps' AND s.weight_kg > 0 AND s.reps BETWEEN 1 AND 12
+                  AND t.type = 'weight_reps' AND s.weight_kg > 0 AND s.reps >= 1
                 """)
             var best: [String: (title: String, orm: Double, count: Int)] = [:]
             for row in rows {
@@ -97,7 +97,11 @@ extension AppDatabase {
                 let title: String = row["title"]
                 let w: Double = row["weight_kg"]
                 let r: Int = row["reps"]
-                guard let orm = Metrics.estimatedOneRepMax(weightKg: w, reps: r) else { continue }
+                let rpe: Double? = row["rpe"]
+                let profile = LoadProfile(mode: row["weight_input_mode"], bwMultiplier: row["bw_multiplier"])
+                guard let load = StrengthEngine.effectiveLoad(weightKg: w, profile: profile, bodyweightKg: nil),
+                      let orm = Metrics.estimatedOneRepMax(weightKg: load, reps: r, rir: StrengthEngine.rir(fromRPE: rpe))
+                else { continue }
                 let current = best[id]
                 best[id] = (title, max(current?.orm ?? 0, orm), (current?.count ?? 0) + 1)
             }
