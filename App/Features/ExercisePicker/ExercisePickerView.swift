@@ -133,12 +133,7 @@ struct ExercisePickerView: View {
             select(exercise)
         } label: {
             HStack(spacing: Space.sm) {
-                Image(systemName: exercise.equipment.symbol)
-                    .font(TypeScale.sm)
-                    .foregroundStyle(Palette.textMuted)
-                    .frame(width: Layout.thumbSize, height: Layout.thumbSize)
-                    .background(Palette.surface2, in: Circle())
-                    .accessibilityHidden(true)
+                ExerciseThumb(template: exercise, size: Layout.thumbSize * 1.2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.title)
                         .font(TypeScale.base)

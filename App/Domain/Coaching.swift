@@ -73,13 +73,40 @@ enum Recovery {
     }
 }
 
-/// Double progression: work inside a rep range; when every working set reaches the top of the
-/// range, add weight and drop back to the bottom; otherwise keep the weight and add a rep.
+/// Progressive overload from your recent sessions (plain rules, no AI).
+///
+/// Double progression first: work inside a rep range; when every working set reaches the top,
+/// add weight and go back to the bottom; otherwise add a rep. On top of that it watches for
+/// stagnation: the estimated 1RM not beating its best by more than 1 % across sessions.
+/// After 3 flat sessions it proposes a small jump; after 5, a lighter week (-10 %) to rebuild.
 enum Overload {
+    enum Reason: Equatable {
+        /// Every working set reached the top of the rep range.
+        case topOfRange
+        /// Still improving: add a rep at the same weight.
+        case progressing
+        /// This many sessions at the same level: small weight jump.
+        case stalled(Int)
+        /// This many sessions at the same level: lighter week to rebuild.
+        case deload(Int)
+    }
+
     struct Suggestion: Equatable {
         var weightKg: Double
         var reps: Int
         var increased: Bool
+        var reason: Reason = .progressing
+
+        static func == (a: Suggestion, b: Suggestion) -> Bool {
+            abs(a.weightKg - b.weightKg) < 0.01 && a.reps == b.reps && a.increased == b.increased
+        }
+    }
+
+    /// Top working weight of a session, the fewest reps done at it, and the best estimated 1RM.
+    struct Performance {
+        var weightKg: Double
+        var minReps: Int
+        var bestOneRepMax: Double
     }
 
     static let defaultRange = 6...12
@@ -88,24 +115,63 @@ enum Overload {
         [.quadriceps, .hamstrings, .glutes, .calves, .adductors, .abductors, .lowerBack].contains(m)
     }
 
-    /// `lastSession`: completed sets of the last time. Only weight × reps exercises get a suggestion.
-    static func suggest(lastSession: [WorkoutSet], type: ExerciseType, primary: Muscle, equipment: Equipment,
+    static func performance(_ sets: [WorkoutSet]) -> Performance? {
+        let working = sets.filter { $0.type != .warmup && $0.completed && ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 }
+        guard let top = working.map({ $0.weightKg ?? 0 }).max() else { return nil }
+        let minReps = working.filter { abs(($0.weightKg ?? 0) - top) < 0.01 }.compactMap(\.reps).min() ?? 0
+        let best = working.compactMap { s in s.weightKg.flatMap { w in s.reps.flatMap { Metrics.estimatedOneRepMax(weightKg: w, reps: $0) } } }.max()
+            ?? top
+        return Performance(weightKg: top, minReps: minReps, bestOneRepMax: best)
+    }
+
+    /// Weight step in the user's unit.
+    static func step(unit: WeightUnit, equipment: Equipment, primary: Muscle, small: Bool) -> Double {
+        let lower = isLowerBody(primary)
+        switch (unit, equipment) {
+        case (.kg, .dumbbell): return small ? 1 : 2
+        case (.kg, _): return small ? (lower ? 2.5 : 1.25) : (lower ? 5 : 2.5)
+        case (.lbs, _): return small ? (lower ? 5 : 2.5) : (lower ? 10 : 5)
+        }
+    }
+
+    /// `history`: completed sets of past sessions, oldest first. Only weight × reps exercises get one.
+    static func analyze(history: [[WorkoutSet]], type: ExerciseType, primary: Muscle, equipment: Equipment,
                         range: ClosedRange<Int> = defaultRange, unit: WeightUnit) -> Suggestion? {
         guard type == .weightReps else { return nil }
-        let working = lastSession.filter { $0.type != .warmup && $0.completed && ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 }
-        guard let top = working.max(by: { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }),
-              let weight = top.weightKg else { return nil }
-        let atTopWeight = working.filter { abs(($0.weightKg ?? 0) - weight) < 0.01 }
-        let minReps = atTopWeight.compactMap(\.reps).min() ?? 0
-        if minReps >= range.upperBound {
-            let step: Double
-            switch (unit, equipment) {
-            case (.kg, .dumbbell): step = 2
-            case (.kg, _): step = isLowerBody(primary) ? 5 : 2.5
-            case (.lbs, _): step = (isLowerBody(primary) ? 10 : 5) * WeightUnit.kgPerPound
-            }
-            return Suggestion(weightKg: weight + step, reps: range.lowerBound, increased: true)
+        let perfs = history.suffix(8).compactMap(performance)
+        guard let last = perfs.last else { return nil }
+        let lastShown = unit.fromKg(last.weightKg)
+        func kg(_ shown: Double) -> Double { unit.toKg(shown) }
+
+        if last.minReps >= range.upperBound {
+            let up = lastShown + step(unit: unit, equipment: equipment, primary: primary, small: false)
+            return Suggestion(weightKg: kg(up), reps: range.lowerBound, increased: true, reason: .topOfRange)
         }
-        return Suggestion(weightKg: weight, reps: max(range.lowerBound, minReps + 1), increased: false)
+
+        var best = 0.0
+        var stalled = 0
+        for p in perfs {
+            if p.bestOneRepMax > best * 1.01 { best = p.bestOneRepMax; stalled = 0 } else { stalled += 1 }
+        }
+        let flatSessions = stalled + 1
+        let small = step(unit: unit, equipment: equipment, primary: primary, small: true)
+
+        if stalled >= 4 {
+            let lighter = max(small, (lastShown * 0.9 / small).rounded() * small)
+            return Suggestion(weightKg: kg(lighter), reps: min(range.upperBound, max(range.lowerBound, last.minReps + 2)),
+                              increased: false, reason: .deload(flatSessions))
+        }
+        if stalled >= 2 {
+            return Suggestion(weightKg: kg(lastShown + small), reps: max(range.lowerBound, last.minReps - 1),
+                              increased: true, reason: .stalled(flatSessions))
+        }
+        return Suggestion(weightKg: last.weightKg, reps: max(range.lowerBound, last.minReps + 1), increased: false,
+                          reason: .progressing)
+    }
+
+    /// One session only (kept for callers that have just the last time).
+    static func suggest(lastSession: [WorkoutSet], type: ExerciseType, primary: Muscle, equipment: Equipment,
+                        range: ClosedRange<Int> = defaultRange, unit: WeightUnit) -> Suggestion? {
+        analyze(history: [lastSession], type: type, primary: primary, equipment: equipment, range: range, unit: unit)
     }
 }

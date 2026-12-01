@@ -37,6 +37,7 @@
 "All" = "Tout";
 "All exercises" = "Tous les exercices";
 "All muscles" = "Tous les muscles";
+"All sets hit the top of the range: time to add weight." = "Toutes les séries au max de la fourchette : on ajoute du poids.";
 "All time" = "Depuis le début";
 "An estimate from your sets of the last 7 days (other muscles count half). Big muscles recover slower. Not medical advice." = "Estimation à partir de tes séries des 7 derniers jours (les muscles secondaires comptent pour moitié). Les gros muscles récupèrent plus lentement. Pas un avis médical.";
 "Any equipment" = "Tout équipement";
@@ -66,6 +67,7 @@
 "Cancel" = "Annuler";
 "Cardio" = "Cardio";
 "Celebrate new records live" = "Fêter les records en direct";
+"Change my photo" = "Changer ma photo";
 "Change the language in iOS Settings" = "Changer la langue dans les Réglages iOS";
 "Change the set type or remove the set" = "Changer le type de série ou la supprimer";
 "Change when the workout started" = "Changer l’heure de début";
@@ -185,6 +187,7 @@
 "Leave without saving?" = "Quitter sans enregistrer ?";
 "Less" = "Moins";
 "Light" = "Clair";
+"Lighter week: %@ × %lld" = "Semaine plus légère : %@ × %lld";
 "Log a workout" = "Ajouter une séance";
 "Log another workout this day" = "Ajouter une autre séance ce jour-là";
 "Log this exercise to see your progress here." = "Fais cet exercice pour voir ta progression ici.";
@@ -235,6 +238,7 @@
 "No folder" = "Sans dossier";
 "No muscles trained" = "Aucun muscle travaillé";
 "No previous set" = "Pas de série précédente";
+"No progress for %lld sessions: a lighter week (−10 %%) to rebuild." = "Pas de progrès depuis %lld séances : semaine plus légère (−10 %%) pour repartir.";
 "No records yet" = "Pas encore de record";
 "No routines in this folder. Move one here from its menu." = "Aucune routine dans ce dossier. Déplace-en une ici depuis son menu.";
 "No routines yet" = "Pas encore de routine";
@@ -266,6 +270,7 @@
 "Percent of working weight" = "Pourcentage de la charge de travail";
 "Period" = "Période";
 "Personal details" = "Infos personnelles";
+"Photo of %@" = "Photo : %@";
 "Pinned note, shown every time you add it" = "Note épinglée, affichée à chaque ajout";
 "Plate" = "Disque";
 "Plate calculator" = "Calculateur de disques";
@@ -290,6 +295,7 @@
 "Relative strength" = "Force relative";
 "Remove exercise" = "Retirer l’exercice";
 "Remove from superset" = "Retirer du superset";
+"Remove my photo" = "Retirer ma photo";
 "Remove set" = "Retirer la série";
 "Remove step" = "Retirer le palier";
 "Rename" = "Renommer";
@@ -319,6 +325,7 @@
 "Routines" = "Routines";
 "SET" = "SÉRIE";
 "Same as iPhone" = "Comme l’iPhone";
+"Same level for %lld sessions: a small jump to restart progress." = "Même niveau depuis %lld séances : petite hausse pour relancer la progression.";
 "Saturday" = "Samedi";
 "Save" = "Enregistrer";
 "Save a workout and your numbers show up here." = "Enregistre une séance et tes chiffres apparaîtront ici.";
@@ -347,6 +354,7 @@
 "Shows progress and records for this exercise" = "Affiche la progression et les records de l’exercice";
 "Skip" = "Passer";
 "Skip rest" = "Passer le repos";
+"Small jump: %@ × %lld" = "Petite hausse : %@ × %lld";
 "Something went wrong" = "Un problème est survenu";
 "Sound when rest ends" = "Son à la fin du repos";
 "Start a workout" = "Commencer une séance";
@@ -406,6 +414,7 @@
 "Update the routine with today's exercises and sets" = "Mettre à jour la routine avec les exercices et séries du jour";
 "Upper back" = "Haut du dos";
 "Use a rep range" = "Utiliser une fourchette de reps";
+"Use my own photo" = "Utiliser ma photo";
 "Used for your BMI and profile. Your weight comes from your latest body entry. Stored only on this iPhone." = "Sert à ton IMC et ton profil. Ton poids vient de ta dernière entrée Corps. Stocké uniquement sur cet iPhone.";
 "View" = "Vue";
 "Volume" = "Volume";
@@ -446,6 +455,7 @@
 "Year of birth" = "Année de naissance";
 "You already have a custom exercise with this name." = "Tu as déjà un exercice perso avec ce nom.";
 "You haven't created an exercise yet." = "Tu n’as pas encore créé d’exercice.";
+"You're progressing: one more rep than last time." = "Tu progresses : une rep de plus que la dernière fois.";
 "Your bests show up after your first session with this exercise." = "Tes records apparaissent après ta première séance avec cet exercice.";
 "Your data" = "Tes données";
 "Your first workout is in" = "Ta première séance est faite";

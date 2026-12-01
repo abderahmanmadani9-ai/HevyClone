@@ -137,6 +137,8 @@ struct ExerciseTemplate: Codable, FetchableRecord, PersistableRecord, Identifiab
     var equipment: Equipment
     var isCustom: Bool
     var instructions: String?
+    /// The user's own photo (file name in Application Support/ExercisePhotos); nil = bundled photo or icon.
+    var imagePath: String? = nil
     var pinnedNote: String?
     var restSeconds: Int?
     var archivedAt: Date?
@@ -149,6 +151,7 @@ struct ExerciseTemplate: Codable, FetchableRecord, PersistableRecord, Identifiab
         case primaryMuscle = "primary_muscle"
         case isCustom = "is_custom"
         case pinnedNote = "pinned_note"
+        case imagePath = "image_path"
         case restSeconds = "rest_seconds"
         case archivedAt = "archived_at"
         case searchKey = "search_key"

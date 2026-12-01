@@ -15,7 +15,8 @@ final class AppDatabase {
         }
     }
 
-    private static var migrator: DatabaseMigrator {
+    /// Internal (not private) so tests can build a database as an older app version left it.
+    static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1") { db in
             try db.execute(sql: try Self.bundledText("schema", ext: "sql"))

@@ -27,11 +27,14 @@ struct ExerciseListView: View {
                     NavigationLink {
                         ExerciseDetailView(templateId: e.id)
                     } label: {
+                        HStack(spacing: Space.sm) {
+                        ExerciseThumb(template: e)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.title).font(TypeScale.base).foregroundStyle(Palette.text)
                             Text(e.isCustom ? String(localized: "\(e.primaryMuscle.displayName) · custom") : e.primaryMuscle.displayName)
                                 .font(TypeScale.sm)
                                 .foregroundStyle(Palette.textMuted)
+                        }
                         }
                     }
                 }

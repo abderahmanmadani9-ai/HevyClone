@@ -39,6 +39,8 @@ final class WorkoutSession: Identifiable {
     private(set) var restExerciseId: String?
     @ObservationIgnored private var restTask: Task<Void, Never>?
     @ObservationIgnored private var historyBestsCache: [String: [RecordKey: RecordBest]] = [:]
+    /// Past sessions (completed sets, oldest first) per exercise, for overload suggestions.
+    @ObservationIgnored private var sessionHistoryCache: [String: [[WorkoutSet]]] = [:]
     @ObservationIgnored private var snapshot: WorkoutBundle?
 
     init(db: AppDatabase, editing workoutId: String? = nil, deleteOnCancel: Bool = false) {
@@ -120,6 +122,7 @@ final class WorkoutSession: Identifiable {
             try make()
             liveRecords = [:]
             historyBestsCache = [:]
+            sessionHistoryCache = [:]
             bundle = try db.activeWorkout()
             isPresented = true
         }
@@ -281,14 +284,22 @@ final class WorkoutSession: Identifiable {
 
     /// Next-step suggestion from last time (double progression). Uses the routine's rep range when there is one.
     func overloadSuggestion(for exercise: WorkoutExerciseBundle) -> Overload.Suggestion? {
-        guard !isEditing, !exercise.previous.isEmpty else { return nil }
+        guard !isEditing else { return nil }
+        let templateId = exercise.template.id
+        if sessionHistoryCache[templateId] == nil {
+            let workoutId = bundle?.workout.id
+            sessionHistoryCache[templateId] = (try? db.writer.read { db in
+                try AppDatabase.sessions(db, templateId: templateId, excludingWorkout: workoutId).map(\.sets)
+            }) ?? []
+        }
+        guard let history = sessionHistoryCache[templateId], !history.isEmpty else { return nil }
         var range = Overload.defaultRange
         if let rid = bundle?.workout.routineId, let draft = try? db.routineDraft(id: rid),
            let planned = draft.exercises.first(where: { $0.template.id == exercise.template.id }), planned.usesRepRange,
            let low = planned.sets.compactMap(\.repLow).min(), let high = planned.sets.compactMap(\.repHigh).max(), high >= low {
             range = low...high
         }
-        return Overload.suggest(lastSession: exercise.previous, type: exercise.template.type,
+        return Overload.analyze(history: history, type: exercise.template.type,
                                 primary: exercise.template.primaryMuscle, equipment: exercise.template.equipment,
                                 range: range, unit: settings.weightUnit)
     }

@@ -1,0 +1,2 @@
+Exercise photos: free-exercise-db by yuhonas, https://github.com/yuhonas/free-exercise-db
+Released under the Unlicense (public domain). Resized for Forge. Matching list: replica/tools/image_map.json

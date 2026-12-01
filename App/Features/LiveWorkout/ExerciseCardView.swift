@@ -44,21 +44,22 @@ struct ExerciseCardView: View {
             if let s = session.overloadSuggestion(for: exercise) {
                 Button { session.applySuggestion(s, to: exercise.id) } label: {
                     HStack(spacing: Space.xs) {
-                        Image(systemName: s.increased ? "arrow.up.circle.fill" : "plus.circle.fill")
-                        Text(s.increased
-                             ? String(localized: "Go heavier: \(Format.weight(s.weightKg, unit: session.settings.weightUnit)) × \(s.reps)")
-                             : String(localized: "Add a rep: \(Format.weight(s.weightKg, unit: session.settings.weightUnit)) × \(s.reps)"))
+                        Image(systemName: { if case .deload = s.reason { return "arrow.down.circle.fill" }; return s.increased ? "arrow.up.circle.fill" : "plus.circle.fill" }())
+                        Text(headline(s))
                             .font(TypeScale.sm.weight(.semibold))
                         Spacer()
                         Text("Fill").font(TypeScale.xs).foregroundStyle(Palette.textMuted)
                     }
-                    .foregroundStyle(Palette.success)
+                    .foregroundStyle(tint(for: s.reason))
                     .padding(.horizontal, Space.sm)
                     .frame(minHeight: Layout.controlSm)
                     .background(Palette.successSubtle, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Fills the empty sets with this weight and reps")
+                Text(reasonText(s.reason))
+                    .font(TypeScale.xs)
+                    .foregroundStyle(Palette.textMuted)
             }
             columnHeader
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { _, set in
@@ -107,7 +108,11 @@ struct ExerciseCardView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .center, spacing: Space.sm) {
+            Button(action: onShowDetail) {
+                ExerciseThumb(template: exercise.template, size: 36)
+            }
+            .buttonStyle(.plain)
             Button(action: onShowDetail) {
                 Text(exercise.template.title)
                     .font(TypeScale.label)
@@ -212,6 +217,32 @@ struct ExerciseCardView: View {
         case .distance:
             return exercise.template.type.usesLongDistance ? session.settings.distanceUnit.label.uppercased() : "M"
         case .duration: return "TIME"
+        }
+    }
+
+    private func headline(_ s: Overload.Suggestion) -> String {
+        let w = Format.weight(s.weightKg, unit: session.settings.weightUnit)
+        switch s.reason {
+        case .deload: return String(localized: "Lighter week: \(w) × \(s.reps)")
+        case .stalled: return String(localized: "Small jump: \(w) × \(s.reps)")
+        case .topOfRange: return String(localized: "Go heavier: \(w) × \(s.reps)")
+        case .progressing: return String(localized: "Add a rep: \(w) × \(s.reps)")
+        }
+    }
+
+    private func tint(for reason: Overload.Reason) -> Color {
+        switch reason {
+        case .deload: return Palette.warning
+        default: return Palette.success
+        }
+    }
+
+    private func reasonText(_ reason: Overload.Reason) -> String {
+        switch reason {
+        case .topOfRange: return String(localized: "All sets hit the top of the range: time to add weight.")
+        case .progressing: return String(localized: "You're progressing: one more rep than last time.")
+        case .stalled(let n): return String(localized: "Same level for \(n) sessions: a small jump to restart progress.")
+        case .deload(let n): return String(localized: "No progress for \(n) sessions: a lighter week (−10 %) to rebuild.")
         }
     }
 

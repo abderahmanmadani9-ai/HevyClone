@@ -461,6 +461,16 @@ FR = {
     "Weights are rounded to %@ %@.": "Charges arrondies à %@ %@.",
     "Forge %@": "Forge %@",
     "Logging": "Saisie",
+    "Use my own photo": "Utiliser ma photo",
+    "Change my photo": "Changer ma photo",
+    "Remove my photo": "Retirer ma photo",
+    "Photo of %@": "Photo : %@",
+    "Lighter week: %@ × %lld": "Semaine plus légère : %@ × %lld",
+    "Small jump: %@ × %lld": "Petite hausse : %@ × %lld",
+    "All sets hit the top of the range: time to add weight.": "Toutes les séries au max de la fourchette : on ajoute du poids.",
+    "You're progressing: one more rep than last time.": "Tu progresses : une rep de plus que la dernière fois.",
+    "Same level for %lld sessions: a small jump to restart progress.": "Même niveau depuis %lld séances : petite hausse pour relancer la progression.",
+    "No progress for %lld sessions: a lighter week (−10 %%) to rebuild.": "Pas de progrès depuis %lld séances : semaine plus légère (−10 %%) pour repartir.",
 }
 
 LANGS = {"fr": FR}

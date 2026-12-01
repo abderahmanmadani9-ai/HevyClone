@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import PhotosUI
 
 /// S19: one exercise's progress chart, personal records and history.
 struct ExerciseDetailView: View {
@@ -27,6 +28,8 @@ struct ExerciseDetailView: View {
     @State private var confirmDelete = false
     @State private var pinnedNote = ""
     @State private var missing = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var photoVersion = 0
 
     var body: some View {
         ScrollView {
@@ -100,6 +103,44 @@ struct ExerciseDetailView: View {
 
     private func header(_ stats: ExerciseStats) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
+            if let image = ExercisePhotos.image(for: stats.template) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                    .id(photoVersion)
+                    .accessibilityLabel(String(localized: "Photo of \(stats.template.title)"))
+            }
+            HStack {
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Label(stats.template.imagePath == nil ? LocalizedStringKey("Use my own photo") : LocalizedStringKey("Change my photo"), systemImage: "camera")
+                        .font(TypeScale.sm.weight(.semibold))
+                }
+                .tint(Palette.accentText)
+                Spacer()
+                if stats.template.imagePath != nil {
+                    Button("Remove my photo", role: .destructive) {
+                        try? session.db.setExercisePhoto(nil, forTemplate: templateId)
+                        photoVersion += 1
+                        load()
+                    }
+                    .font(TypeScale.sm)
+                }
+            }
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self),
+                       let file = try? ExercisePhotos.save(data, for: templateId) {
+                        try? session.db.setExercisePhoto(file, forTemplate: templateId)
+                        photoVersion += 1
+                        load()
+                    }
+                    photoItem = nil
+                }
+            }
             Text(muscleLine(stats))
                 .font(TypeScale.sm)
                 .foregroundStyle(Palette.textMuted)
