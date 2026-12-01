@@ -3,8 +3,22 @@ import UIKit
 
 // MARK: - Card
 
+/// Dark card on the dark background, 1 pt border, no shadow.
 struct CardModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content
+            .padding(Layout.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+                    .strokeBorder(Palette.border, lineWidth: 1))
+    }
+}
+
+/// Card with a 2 pt border in a tier colour (stat cards on the rank screens).
+struct TierCardModifier: ViewModifier {
+    let color: Color
 
     func body(content: Content) -> some View {
         content
@@ -13,8 +27,7 @@ struct CardModifier: ViewModifier {
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-                    .strokeBorder(Palette.border, lineWidth: scheme == .dark ? 0.75 : 0))
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 8, y: 3)
+                    .strokeBorder(color, lineWidth: 2))
     }
 }
 
@@ -43,15 +56,16 @@ struct HeroCard<Content: View>: View {
             .padding(Space.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.75)],
+                LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.7)],
                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
+                in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .foregroundStyle(Palette.onAccent)
     }
 }
 
 extension View {
     func card() -> some View { modifier(CardModifier()) }
+    func tierCard(_ color: Color) -> some View { modifier(TierCardModifier(color: color)) }
     func appear(_ index: Int) -> some View { modifier(AppearModifier(index: index)) }
 
     /// Screen background used by every root screen.
@@ -62,14 +76,13 @@ extension View {
 
 // MARK: - Section header
 
+/// Section title: large, white, sentence case ("Muscle rankings", "New records").
 struct SectionHeader: View {
     let title: String
     var body: some View {
         Text(LocalizedStringKey(title))
-            .textCase(.uppercase)
-            .font(TypeScale.xs)
-            .foregroundStyle(Palette.textMuted)
-            .tracking(0.5)
+            .font(TypeScale.lg)
+            .foregroundStyle(Palette.text)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -97,6 +110,8 @@ struct StatTile: View {
         .padding(boxed ? Space.md : 0)
         .background(boxed ? Palette.surface : Color.clear,
                     in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+            .strokeBorder(boxed ? Palette.border : Color.clear, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }
@@ -184,10 +199,11 @@ struct FilterChip: View {
             }
         }
         .font(TypeScale.sm.weight(.semibold))
-        .foregroundStyle(isSelected ? Palette.accentText : Palette.text)
-        .padding(.horizontal, Space.sm)
-        .frame(height: Layout.chipHeight)
-        .background(isSelected ? Palette.accentSubtle : Palette.surface2, in: Capsule())
+        .foregroundStyle(isSelected ? Palette.onAccent : Palette.text)
+        .padding(.horizontal, Space.md)
+        .frame(height: Layout.chipHeight + 4)
+        .background(isSelected ? Palette.accent : Palette.surface2, in: Capsule())
+        .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Palette.border, lineWidth: 1))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

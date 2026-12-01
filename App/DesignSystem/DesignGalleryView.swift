@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Every primitive in its states, for checking the design system on a real phone
-/// (light and dark: switch the phone's appearance). Reached from Profile.
+/// (the app is always dark). Reached from Profile.
 struct DesignGalleryView: View {
     @State private var toggled = false
+    @State private var pill = 0
+    @State private var muscle: RankMuscle?
 
     private static let sample = WorkoutSet(id: "g1", workoutExerciseId: "g", position: 0, type: .normal,
                                            weightKg: 100, reps: 5, completed: true)
@@ -67,6 +69,47 @@ struct DesignGalleryView: View {
                 }
                 .card()
 
+                SectionHeader(title: "Ranks")
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    HStack(spacing: Space.xs) {
+                        RankPill(title: "Your Rank", isSelected: pill == 0) { pill = 0 }
+                        RankPill(title: "Bodygraph", isSelected: pill == 1) { pill = 1 }
+                        RankPill(title: "Calculator", isSelected: pill == 2) { pill = 2 }
+                    }
+                    RankBanner(rank: StrengthEngine.rank(score: 487), score: 487)
+                    HStack(spacing: Space.xs) {
+                        ForEach(RankTier.allCases) { tier in
+                            RankBadge(rank: Rank(tier: tier, division: tier == .olympian ? nil : .two, lp: 40), size: 30)
+                        }
+                    }
+                    RankBadge(rank: nil, size: 30)
+                    HStack(spacing: Space.sm) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Muscles ranked").font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+                            Text("9/16").font(TypeScale.stat).foregroundStyle(Palette.text)
+                        }
+                        .tierCard(RankTier.gold.borderColor)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Best lift").font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+                            Text("Diamond I").font(TypeScale.stat).foregroundStyle(Palette.text)
+                        }
+                        .tierCard(RankTier.gold.borderColor)
+                    }
+                    XPBar(fraction: 0.62).frame(height: 6)
+                    RankedBodygraph(muscleScores: [.chest: 487, .quads: 640, .abs: 820, .lats: 350], selected: $muscle)
+                        .frame(height: 220)
+                    HStack {
+                        Spacer()
+                        Image(systemName: "plus")
+                            .font(.system(size: 20, weight: .heavy))
+                            .foregroundStyle(Palette.onAccent)
+                            .frame(width: 48, height: 48)
+                            .background(RoundedHexagon().fill(Palette.accent))
+                        Spacer()
+                    }
+                }
+                .card()
+
                 SectionHeader(title: "Feedback")
                 Toast(text: "Workout saved")
                 Toast(text: "New record: 1RM 105 kg", symbol: "trophy.fill", tint: Palette.record)
@@ -82,6 +125,8 @@ struct DesignGalleryView: View {
                     swatch("success", Palette.success); swatch("danger", Palette.danger)
                     swatch("warning", Palette.warning); swatch("info", Palette.info)
                     swatch("record", Palette.record); swatch("textMuted", Palette.textMuted)
+                    swatch("streak", Palette.streak); swatch("gold", Palette.gold)
+                    swatch("unranked", Palette.unranked); swatch("chartFill", Palette.chartFill)
                     ForEach(Array(Palette.superset.enumerated()), id: \.offset) { i, c in
                         swatch("superset\(i + 1)", c)
                     }

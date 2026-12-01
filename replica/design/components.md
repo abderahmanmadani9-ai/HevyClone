@@ -7,7 +7,7 @@ a raw colour, size or font. Icons are SF Symbols. All copy is written fresh.
 Rules that apply to every component:
 - Tap targets are at least 44 × 44 pt (`Layout.tapTargetMin`), including the set checkbox and set-type chip.
 - Text uses Dynamic Type styles. Layouts must hold up at accessibility sizes: set rows wrap PREVIOUS under the inputs instead of truncating.
-- Light and dark mode follow the system unless Settings › Theme overrides it.
+- One dark theme (violet-navy, light blue accent), whatever the phone's appearance: light and dark tokens carry the same values. Cards are `surface` with a 1 pt `border`, never a shadow.
 - With Reduce Motion on, springs become fades.
 - VoiceOver: every icon-only control has an `accessibilityLabel`, and custom controls expose a trait (`.isButton`, `.isSelected`) and a value.
 - Pressed state = 0.96 scale + 0.85 opacity (`ButtonStyle`). Disabled = 0.4 opacity and no hit testing.
@@ -30,12 +30,14 @@ Button
 ```
 
 ```
-TabBar
-  tabs      Workout (figure.strengthtraining.traditional), History (clock.arrow.circlepath), Profile (person.crop.circle)
-  states    selected (accent), unselected (text-muted), workout-in-progress (Workout tab shows a dot badge)
-  tokens    system TabView, tint accent
-  a11y      system
-  used on   root
+MainTabBar
+  tabs      Home (house.fill), Ranks (star.square.fill), centre + button, History (clock.arrow.circlepath), Profile (person.crop.circle)
+  + button  rounded hexagon 48 × 48, bg accent, icon on-accent, raised 18 pt above the bar, accent glow;
+            shows play.fill while a workout runs (opens it), else a menu: empty workout, routines, all routines
+  states    selected (text), unselected (text at 50 %), workout running (+ becomes play)
+  tokens    bg bg, top hairline border, labels 10 pt semibold
+  a11y      each tab a button with .isSelected; + labelled "Start a workout" / "Back to the workout"
+  used on   root (system tab bar hidden)
 ```
 
 ```
@@ -291,3 +293,98 @@ reach it (long-press the app version in Settings). It is the first thing
 
 An HTML preview of the same tokens and components is in [gallery.html](gallery.html), to judge
 the palette and density on Windows before any Swift is compiled.
+
+---
+
+## Ranked module
+
+```
+StatusHeader
+  height    52 pt, above every tab
+  content   avatar 34 pt (accent ring) + "Lv.N" (rounded heavy 13) over an XPBar 64 × 6; global RankBadge 22 + rank label;
+            streak (flame in streak colour, count); calculator button
+  states    unranked (badge "–", label muted), streak 0 (flame at 35 %)
+  tokens    bg bg, bottom hairline border
+  a11y      avatar button "Profile" with value "Level N, x of y XP"; streak read as "Streak: N days"
+  used on   root
+```
+
+```
+RankPill
+  what      sub-tab of the Ranks screen (Your Rank, Bodygraph, Calculator)
+  states    selected (bg accent, text on-accent), unselected (bg surface-2, 1 pt border), pressed
+  tokens    capsule, height chip-height + 4, font sm/600, padding md
+  a11y      button with .isSelected
+  used on   Ranks, design gallery; FilterChip uses the same look
+```
+
+```
+RankBanner
+  content   RankBadge 84, "GOLD III · 87 LP" (rounded heavy, uppercase), global strength rating
+  states    ranked (tier gradient, 2 pt tier border), unranked (surface, border)
+  tokens    tier palette (RankTier.palette), radius lg
+  a11y      one combined element
+  used on   Ranks › Your Rank
+```
+
+```
+RankBadge
+  what      original six-sided badge, tier gradient fill, tier border, inner ring, division numeral (★ for Olympian, – unranked)
+  sizes     22 (header), 24–36 (rows), 52 (calculator), 84 (banner)
+  a11y      label = rank title or "Unranked"
+  used on   header, ranks, exercise detail, celebration, muscle list
+```
+
+```
+TierCard (.tierCard(color))
+  what      stat card with a 2 pt border in the global tier's colour ("Muscles ranked 9/16", "Best lift")
+  tokens    bg surface, radius lg, padding card-padding
+  used on   Ranks › Your Rank (Rank standings)
+```
+
+```
+GSRChart
+  content   title "GSR over time", period menu (1M, 3M, 6M, 1Y, All), area + line + points in accent,
+            y axis labelled with divisions (G3, P1…) in tier colours, dashed grid in border colour
+  states    empty period ("No ranked workout in this period.")
+  a11y      chart labelled "Global strength rating over time"
+  used on   Ranks › Your Rank
+```
+
+```
+RankedBodygraph
+  what      original front/back silhouettes (neutral grey body) with 16 muscle zones filled in their tier colour, unranked = unranked role
+  states    selected muscle (white 2 pt outline), unranked
+  a11y      one element: "Body graph: N of 16 muscles ranked"; the list below gives each muscle
+  used on   Ranks › Bodygraph, design gallery
+```
+
+```
+MuscleGroupRow
+  content   hexagon icon, group name, "2/3 ranked" or the group's tier in its border colour, chevron
+  states    collapsed, expanded (muscle rows with badge and rank), complete (tier gradient at 55 % behind the header)
+  a11y      button with hint "Shows/Hides the muscles"; muscle rows combined
+  used on   Ranks › Bodygraph
+```
+
+```
+XPBar
+  what      capsule track surface-2, fill accent; 6 pt in the header, 8 pt on the celebration (animates on appear)
+  used on   header, Home quests card, celebration
+```
+
+```
+QuestsCard
+  content   streak (flame, count, "days streak"), level + XPBar + "x / y XP", today's 3 quests, this week's 3 quests
+  states    quest done (check in success, title struck through), not done (circle, x/y)
+  used on   Home
+```
+
+```
+ExerciseMediaFrame
+  sizes     48 (pickers, radius 10), 36 (logger, radius 8, tap = preview sheet), full width 16:10 (detail, 200–220 pt)
+  states    picture on light card (#F1F5F9) with 1 pt border, transparent picture on a dark gradient,
+            no picture (mini muscle figure in accent + equipment icon)
+  a11y      hidden (the exercise name is next to it)
+  used on   exercise picker, exercise list, live workout, exercise detail, preview sheet
+```

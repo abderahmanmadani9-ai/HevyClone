@@ -1,66 +1,35 @@
-  AAA   16.87:1  light-text               on light-bg             
-  AAA   18.54:1  light-text               on light-surface        
-  AAA   15.73:1  light-text               on light-surface-2      
-  AAA   16.48:1  light-text               on light-success-subtle 
-  AA     6.19:1  light-text-muted         on light-bg             
-  AA     6.81:1  light-text-muted         on light-surface        
-  AA     5.77:1  light-text-muted         on light-surface-2      
-  AA     6.05:1  light-text-muted         on light-success-subtle 
-  AA     5.58:1  light-on-accent          on light-accent         
-  PASS   3.44:1  light-accent             on light-surface        ui
-  PASS   3.13:1  light-accent             on light-bg             ui
-  AA     5.20:1  light-accent-text        on light-accent-subtle  
-  AA     5.63:1  light-on-danger          on light-danger         
-  AA     5.63:1  light-danger             on light-surface        
-  AA     5.57:1  light-warning            on light-surface        
-  AA     4.95:1  light-warning            on light-success-subtle 
-  AAA    7.17:1  light-info               on light-surface        
-  AA     6.37:1  light-info               on light-success-subtle 
-  AA     5.01:1  light-danger             on light-success-subtle 
-  AA     5.68:1  light-record             on light-surface        
-  AA     5.13:1  light-record             on light-record-subtle  
-  PASS   4.46:1  light-success            on light-success-subtle ui
-  PASS   5.02:1  light-success            on light-surface        ui
-  PASS   4.44:1  light-border-input       on light-surface        ui
-  PASS   3.77:1  light-border-input       on light-surface-2      ui
-  PASS   3.44:1  light-accent             on light-surface        ui
-  PASS   5.47:1  light-superset-1         on light-surface        ui
-  PASS   5.70:1  light-superset-2         on light-surface        ui
-  PASS   5.93:1  light-superset-3         on light-surface        ui
-  PASS   6.04:1  light-superset-4         on light-surface        ui
-  AAA   21.00:1  dark-text                on dark-bg              
-  AAA   18.86:1  dark-text                on dark-surface         
-  AAA   16.80:1  dark-text                on dark-surface-2       
-  AAA   16.39:1  dark-text                on dark-success-subtle  
-  AAA    9.02:1  dark-text-muted          on dark-bg              
-  AAA    8.10:1  dark-text-muted          on dark-surface         
-  AAA    7.22:1  dark-text-muted          on dark-surface-2       
-  AAA    7.04:1  dark-text-muted          on dark-success-subtle  
-  AAA    7.37:1  dark-on-accent           on dark-accent          
-  PASS   7.25:1  dark-accent              on dark-surface         ui
-  PASS   8.08:1  dark-accent              on dark-bg              ui
-  AAA    8.06:1  dark-accent-text         on dark-accent-subtle   
+  AAA   19.51:1  dark-text                on dark-bg              
+  AAA   17.83:1  dark-text                on dark-surface         
+  AAA   15.92:1  dark-text                on dark-surface-2       
+  AAA   15.97:1  dark-text                on dark-success-subtle  
+  AAA    8.07:1  dark-text-muted          on dark-bg              
+  AAA    7.37:1  dark-text-muted          on dark-surface         
+  AA     6.58:1  dark-text-muted          on dark-surface-2       
+  AA     6.60:1  dark-text-muted          on dark-success-subtle  
+  AAA    9.13:1  dark-on-accent           on dark-accent          
+  PASS   8.34:1  dark-accent              on dark-surface         ui
+  PASS   9.13:1  dark-accent              on dark-bg              ui
+  AAA    8.73:1  dark-accent-text         on dark-accent-subtle   
+  AAA   10.73:1  dark-accent-text         on dark-surface         
+  AAA   11.74:1  dark-accent-text         on dark-bg              
   AA     6.65:1  dark-on-danger           on dark-danger          
-  AA     6.73:1  dark-danger              on dark-surface         
-  AAA   10.60:1  dark-warning             on dark-surface         
-  AAA    9.22:1  dark-warning             on dark-success-subtle  
-  AAA    7.80:1  dark-info                on dark-surface         
-  AA     6.78:1  dark-info                on dark-success-subtle  
-  AA     5.85:1  dark-danger              on dark-success-subtle  
-  AAA   12.00:1  dark-record              on dark-surface         
-  AAA   10.13:1  dark-record              on dark-record-subtle   
-  PASS   9.41:1  dark-success             on dark-success-subtle  ui
-  PASS  10.82:1  dark-success             on dark-surface         ui
-  PASS   4.44:1  dark-border-input        on dark-surface         ui
-  PASS   3.96:1  dark-border-input        on dark-surface-2       ui
-  PASS   7.25:1  dark-accent              on dark-surface         ui
-  PASS  10.13:1  dark-superset-1          on dark-surface         ui
-  PASS   7.68:1  dark-superset-2          on dark-surface         ui
-  PASS   8.59:1  dark-superset-3          on dark-surface         ui
-  PASS   7.12:1  dark-superset-4          on dark-surface         ui
-  AA     6.09:1  light-accent-text        on light-surface        
-  AA     5.54:1  light-accent-text        on light-bg             
-  AAA    9.20:1  dark-accent-text         on dark-surface         
-  AAA   10.25:1  dark-accent-text         on dark-bg              
+  AA     6.36:1  dark-danger              on dark-surface         
+  AA     5.70:1  dark-danger              on dark-success-subtle  
+  AAA   10.02:1  dark-warning             on dark-surface         
+  AAA    7.38:1  dark-info                on dark-surface         
+  AAA   11.76:1  dark-record              on dark-surface         
+  AAA   10.34:1  dark-record              on dark-record-subtle   
+  PASS  10.23:1  dark-success             on dark-surface         ui
+  PASS   9.16:1  dark-success             on dark-success-subtle  ui
+  PASS   4.07:1  dark-border-input        on dark-surface         ui
+  PASS   3.64:1  dark-border-input        on dark-surface-2       ui
+  PASS   6.81:1  dark-streak              on dark-bg              ui
+  AAA   15.04:1  dark-text                on dark-unranked        
+  AAA   13.04:1  dark-text                on dark-chart-fill      
+  AAA    8.45:1  dark-on-accent           on dark-gold            
+  PASS   9.58:1  dark-superset-1          on dark-surface         ui
+  PASS   7.26:1  dark-superset-2          on dark-surface         ui
+  PASS   8.12:1  dark-superset-3          on dark-surface         ui
+  PASS   6.73:1  dark-superset-4          on dark-surface         ui
 
-  64 pairs, 0 failing AA
+  33 pairs, 0 failing AA

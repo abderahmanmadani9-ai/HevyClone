@@ -60,7 +60,7 @@ struct RootView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        .preferredColorScheme(colorScheme)
+        .preferredColorScheme(.dark)
         .fullScreenCover(isPresented: $session.isPresented, onDismiss: {
             // Just saved: show the summary (S15) once the workout screen is gone.
             if let id = session.lastSavedWorkoutId {
@@ -131,14 +131,6 @@ extension RootView {
         guard session.looksAbandoned, !askIdle, !onboarding else { return }
         session.isPresented = false
         askIdle = true
-    }
-
-    private var colorScheme: ColorScheme? {
-        switch session.settings.theme {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
     }
 }
 

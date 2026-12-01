@@ -115,7 +115,7 @@ struct MainTabBar: View {
             Button(action: onPlus) {
                 Image(systemName: workoutRunning ? "play.fill" : "plus")
                     .font(.system(size: 20, weight: .heavy))
-                    .foregroundStyle(Color(hex: 0x06121F))
+                    .foregroundStyle(Palette.onAccent)
                     .frame(width: 48, height: 48)
                     .background(RoundedHexagon().fill(RankColors.accent))
                     .shadow(color: RankColors.accent.opacity(0.45), radius: 10, y: 4)

@@ -77,6 +77,7 @@
 "Bar" = "Barre";
 "Barbell" = "Barre";
 "Best %lld-rep weight" = "Meilleure charge sur %lld reps";
+"Best lift" = "Meilleur exercice";
 "Best session volume" = "Meilleur volume de séance";
 "Best set volume" = "Meilleur volume de série";
 "Best time" = "Meilleur temps";
@@ -293,6 +294,7 @@
 "Muscle rankings" = "Classement des muscles";
 "Muscles" = "Muscles";
 "Muscles decide where this exercise counts in your statistics." = "Les muscles déterminent où l’exercice compte dans tes statistiques.";
+"Muscles ranked" = "Muscles classés";
 "Muscles worked" = "Muscles travaillés";
 "Name" = "Nom";
 "Neck" = "Cou";
@@ -372,6 +374,7 @@
 "RPE is how hard a set felt, from 6 to 10 (10 = nothing left). The calculators live in each exercise's ⋯ menu." = "Le RPE, c’est la difficulté ressentie, de 6 à 10 (10 = plus rien dans le réservoir). Les calculateurs sont dans le menu ⋯ de chaque exercice.";
 "RPE, effort from 6 to 10" = "RPE, effort de 6 à 10";
 "Rank calculator" = "Calculateur de rang";
+"Rank standings" = "Classement";
 "Rank up an exercise" = "Monter de rang sur un exercice";
 "Rank up · %@ · %@" = "Rang supérieur · %1$@ · %2$@";
 "Rank ups" = "Rangs gagnés";

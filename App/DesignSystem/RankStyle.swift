@@ -13,15 +13,16 @@ extension Color {
     }
 }
 
-/// Fixed colours of the ranked module (dark design, same in light and dark mode).
+/// Names the ranked screens use, mapped onto the palette roles (tokens.json). Only the light card
+/// behind exercise pictures is fixed.
 enum RankColors {
-    static let background = Color(hex: 0x090C14)
-    static let surface = Color(hex: 0x121726)
-    static let surfaceRaised = Color(hex: 0x1A2135)
-    static let border = Color(hex: 0x252E47)
-    static let accent = Color(hex: 0x4DA8FF)
-    static let streak = Color(hex: 0xFF7A1A)
-    static let unranked = Color(hex: 0x1E2538)
+    static let background = Palette.bg
+    static let surface = Palette.surface
+    static let surfaceRaised = Palette.surface2
+    static let border = Palette.border
+    static let accent = Palette.accent
+    static let streak = Palette.streak
+    static let unranked = Palette.unranked
     static let mediaLight = Color(hex: 0xF1F5F9)
     static let mediaDark = LinearGradient(colors: [surfaceRaised, surface], startPoint: .top, endPoint: .bottom)
 }

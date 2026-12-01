@@ -44,15 +44,6 @@ struct SettingsView: View {
             }
             .listRowBackground(Palette.surface)
 
-            Section("Appearance") {
-                Picker("Theme", selection: binding(\.theme)) {
-                    Text("Same as iPhone").tag(ThemeSetting.system)
-                    Text("Light").tag(ThemeSetting.light)
-                    Text("Dark").tag(ThemeSetting.dark)
-                }
-            }
-            .listRowBackground(Palette.surface)
-
             Section {
                 Picker("Default rest timer", selection: restBinding) {
                     ForEach(Self.restChoices, id: \.self) { s in

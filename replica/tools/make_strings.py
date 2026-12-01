@@ -605,6 +605,10 @@ FR = {
     "Records start from your second session of an exercise: the first one is the baseline.": "Les records commencent à ta deuxième séance d’un exercice : la première sert de référence.",
     "%@ · %@": "%1$@ · %2$@",
     "Personal records": "Records personnels",
+    # Liftoff-style redesign
+    "Rank standings": "Classement",
+    "Muscles ranked": "Muscles classés",
+    "Best lift": "Meilleur exercice",
 }
 
 LANGS = {"fr": FR}

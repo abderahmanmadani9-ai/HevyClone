@@ -63,7 +63,7 @@ struct RankPill: View {
         Button(action: action) {
             Text(title)
                 .font(TypeScale.sm.weight(.semibold))
-                .foregroundStyle(isSelected ? Color(hex: 0x06121F) : Color.white)
+                .foregroundStyle(isSelected ? Palette.onAccent : Palette.text)
                 .padding(.horizontal, Space.md)
                 .frame(minHeight: Layout.controlSm + 4)
                 .background(isSelected ? RankColors.accent : RankColors.surfaceRaised, in: Capsule())
@@ -84,6 +84,15 @@ struct YourRankPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.cardGap) {
             RankBanner(rank: overview.gsrRank, score: overview.gsr)
+            Text("Rank standings")
+                .font(TypeScale.xl)
+                .foregroundStyle(Palette.text)
+                .padding(.top, Space.xs)
+            HStack(spacing: Space.sm) {
+                standing(label: String(localized: "Muscles ranked"), value: "\(overview.muscleScores.count)/16")
+                standing(label: String(localized: "Best lift"), value: overview.exercises.first?.rank?.title ?? "—",
+                         detail: overview.exercises.first?.title)
+            }
             GSRChart(points: history)
             if let bw = overview.currentBodyweightKg {
                 Text("Latest body weight: \(Format.weight(bw, unit: session.settings.weightUnit)). Each set is scored with the body weight of its workout.")
@@ -91,7 +100,7 @@ struct YourRankPane: View {
                     .foregroundStyle(Color.white.opacity(0.6))
             }
             Text("Exercise ranks")
-                .font(TypeScale.lg)
+                .font(TypeScale.xl)
                 .foregroundStyle(Color.white)
                 .padding(.top, Space.xs)
             if overview.exercises.isEmpty {
@@ -111,6 +120,21 @@ struct YourRankPane: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+extension YourRankPane {
+    /// Stat card with a border in the colour of your global tier.
+    func standing(label: String, value: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(TypeScale.sm).foregroundStyle(Palette.textMuted)
+            Text(value).font(TypeScale.stat).foregroundStyle(Palette.text).lineLimit(1).minimumScaleFactor(0.7)
+            if let detail {
+                Text(detail).font(TypeScale.xs).foregroundStyle(Palette.textMuted).lineLimit(1)
+            }
+        }
+        .tierCard(overview.gsrRank?.tier.borderColor ?? Palette.border)
+        .accessibilityElement(children: .combine)
     }
 }
 

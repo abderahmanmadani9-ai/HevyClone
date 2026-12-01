@@ -59,7 +59,7 @@ struct WorkoutHomeView: View {
                                 .font(TypeScale.label)
                                 .foregroundStyle(Palette.accent)
                                 .frame(maxWidth: .infinity, minHeight: Layout.controlLg)
-                                .background(Color.black, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
+                                .background(Palette.bg, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }
