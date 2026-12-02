@@ -464,7 +464,7 @@ FR = {
     "Import workouts (CSV)": "Importer des séances (CSV)",
     "Import": "Import",
     "Imported %lld workouts and %lld sets. Skipped %lld already in the app. New exercises: %lld.": "%lld séances et %lld séries importées. %lld déjà présentes ignorées. Nouveaux exercices : %lld.",
-    "One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted.": "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps. L’import lit un export CSV de Forge ou de Hevy ; les séances déjà présentes sont ignorées, rien n’est supprimé.",
+    "One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted. A workout name that comes back at least twice becomes a routine.": "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps. Export en CSV Forge, façon Hevy ou façon Strong. L’import lit les exports Forge, Hevy et Strong ; les séances déjà présentes sont ignorées, rien n’est supprimé. Un nom de séance qui revient au moins deux fois devient une routine.",
     "The file couldn't be read.": "Impossible de lire le fichier.",
     "This CSV isn't a workout export Forge knows.": "Ce CSV n’est pas un export de séances reconnu par Forge.",
     "The file has no sets in it.": "Le fichier ne contient aucune série.",
@@ -601,7 +601,6 @@ FR = {
     "Forge CSV": "CSV Forge",
     "Hevy-style CSV": "CSV façon Hevy",
     "Strong-style CSV": "CSV façon Strong",
-    "Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted.": "Exporte en CSV Forge, façon Hevy ou façon Strong. L’import lit les exports Forge, Hevy et Strong ; les séances déjà présentes sont ignorées, rien n’est supprimé.",
     "Records start from your second session of an exercise: the first one is the baseline.": "Les records commencent à ta deuxième séance d’un exercice : la première sert de référence.",
     "%@ · %@": "%1$@ · %2$@",
     "Personal records": "Records personnels",
@@ -609,6 +608,7 @@ FR = {
     "Rank standings": "Classement",
     "Muscles ranked": "Muscles classés",
     "Best lift": "Meilleur exercice",
+    "New routines: %lld.": "Nouvelles routines : %lld.",
 }
 
 LANGS = {"fr": FR}

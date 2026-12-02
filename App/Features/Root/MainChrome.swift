@@ -95,6 +95,8 @@ struct XPBar: View {
 struct MainTabBar: View {
     @Binding var tab: AppTab
     let workoutRunning: Bool
+    /// Called with the tab tapped (RootView switches, or pops back to the first screen).
+    let onSelect: (AppTab) -> Void
     let onPlus: () -> Void
 
     var body: some View {
@@ -128,7 +130,7 @@ struct MainTabBar: View {
 
     private func item(_ value: AppTab, _ title: LocalizedStringKey, _ symbol: String) -> some View {
         let selected = tab == value
-        return Button { tab = value } label: {
+        return Button { onSelect(value) } label: {
             VStack(spacing: 2) {
                 Image(systemName: symbol)
                     .font(.system(size: 19, weight: .semibold))

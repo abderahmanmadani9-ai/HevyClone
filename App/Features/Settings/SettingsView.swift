@@ -102,7 +102,7 @@ struct SettingsView: View {
             } header: {
                 Text("Your data")
             } footer: {
-                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted.")
+                Text("One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted. A workout name that comes back at least twice becomes a routine.")
             }
             .listRowBackground(Palette.surface)
 
@@ -155,6 +155,7 @@ struct SettingsView: View {
                 let s = try session.db.importCSV(text)
                 session.noteHistoryChanged()
                 importResult = String(localized: "Imported \(s.workoutsImported) workouts and \(s.setsImported) sets. Skipped \(s.workoutsSkipped) already in the app. New exercises: \(s.exercisesCreated).")
+                    + (s.routinesCreated > 0 ? " " + String(localized: "New routines: \(s.routinesCreated).") : "")
             } catch {
                 importResult = error.localizedDescription
             }

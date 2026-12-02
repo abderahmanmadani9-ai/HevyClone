@@ -7,6 +7,8 @@ enum AppTab: Hashable { case home, ranks, history, profile }
 struct RootView: View {
     @Environment(WorkoutSession.self) private var session
     @State private var tab: AppTab = .home
+    /// Bumped to send a tab back to its first screen (tap on the tab you are already on).
+    @State private var stackIDs: [AppTab: Int] = [:]
     @State private var toast: String?
     @State private var showCalculator = false
     @State private var showStartMenu = false
@@ -20,23 +22,27 @@ struct RootView: View {
         @Bindable var session = session
         TabView(selection: $tab) {
             NavigationStack { WorkoutHomeView() }
+                .id(stackIDs[.home, default: 0])
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.home)
             NavigationStack { RanksView() }
+                .id(stackIDs[.ranks, default: 0])
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.ranks)
             NavigationStack { HistoryListView() }
+                .id(stackIDs[.history, default: 0])
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.history)
             NavigationStack { ProfileView() }
+                .id(stackIDs[.profile, default: 0])
                 .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.profile)
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            StatusHeader(onAvatar: { tab = .profile }, onCalculator: { showCalculator = true })
+            StatusHeader(onAvatar: { showRoot(.profile) }, onCalculator: { showCalculator = true })
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            MainTabBar(tab: $tab, workoutRunning: session.bundle != nil, onPlus: plusTapped)
+            MainTabBar(tab: $tab, workoutRunning: session.bundle != nil, onSelect: select, onPlus: plusTapped)
         }
         .tint(Palette.accent)
         .sheet(isPresented: $showCalculator) {
@@ -56,7 +62,7 @@ struct RootView: View {
                 Button(card.routine.title) { session.startRoutine(card.routine.id) }
             }
             if !startRoutines.isEmpty {
-                Button("All routines…") { tab = .home }
+                Button("All routines…") { showRoot(.home) }
             }
             Button("Cancel", role: .cancel) {}
         }
@@ -68,7 +74,7 @@ struct RootView: View {
                 summary = TemplateRoute(id: id)
             }
         }) {
-            LiveWorkoutView(onFinished: { tab = .history })
+            LiveWorkoutView(onFinished: { showRoot(.history) })
                 .environment(session)
         }
         .sheet(item: $summary) { route in
@@ -117,6 +123,22 @@ struct RootView: View {
 }
 
 extension RootView {
+    /// Tab bar: another tab switches to it; the tab you are on goes back to its first screen.
+    /// Home always opens on its first screen.
+    private func select(_ value: AppTab) {
+        if tab == value || value == .home {
+            stackIDs[value, default: 0] += 1
+        } else {
+            tab = value
+        }
+    }
+
+    /// Opens a tab on its first screen.
+    private func showRoot(_ value: AppTab) {
+        stackIDs[value, default: 0] += 1
+        tab = value
+    }
+
     /// The + button: back to the running workout, else start one (empty or from a routine).
     private func plusTapped() {
         if session.bundle != nil {

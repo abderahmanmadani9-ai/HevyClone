@@ -174,7 +174,6 @@
 "Exercises" = "Exercices";
 "Exercises and records" = "Exercices et records";
 "Expanded" = "Déplié";
-"Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted." = "Exporte en CSV Forge, façon Hevy ou façon Strong. L’import lit les exports Forge, Hevy et Strong ; les séances déjà présentes sont ignorées, rien n’est supprimé.";
 "Export failed" = "Échec de l’export";
 "Export workouts (CSV)" = "Exporter les séances (CSV)";
 "Failure set" = "Série à l’échec";
@@ -304,6 +303,7 @@
 "New records" = "Nouveaux records";
 "New routine" = "Nouvelle routine";
 "New routine or folder" = "Nouvelle routine ou nouveau dossier";
+"New routines: %lld." = "Nouvelles routines : %lld.";
 "Next set: %@" = "Série suivante : %@";
 "Next: %@" = "Suivant : %@";
 "Night workout" = "Séance de nuit";
@@ -339,7 +339,7 @@
 "Obese" = "Obésité";
 "Off" = "Désactivé";
 "One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then." = "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps.";
-"One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Import reads a Forge or Hevy CSV export; workouts already in the app are skipped, nothing is deleted." = "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps. L’import lit un export CSV de Forge ou de Hevy ; les séances déjà présentes sont ignorées, rien n’est supprimé.";
+"One line per set, for a spreadsheet or a backup. Everything is stored only on this iPhone, so export now and then. Export as Forge, Hevy-style or Strong-style CSV. Import reads Forge, Hevy and Strong exports; workouts already in the app are skipped, nothing is deleted. A workout name that comes back at least twice becomes a routine." = "Une ligne par série, pour un tableur ou une sauvegarde. Tout est stocké uniquement sur cet iPhone : exporte de temps en temps. Export en CSV Forge, façon Hevy ou façon Strong. L’import lit les exports Forge, Hevy et Strong ; les séances déjà présentes sont ignorées, rien n’est supprimé. Un nom de séance qui revient au moins deux fois devient une routine.";
 "Only my custom exercises" = "Seulement mes exercices perso";
 "Options for %@" = "Options pour %@";
 "Options for folder %@" = "Options du dossier %@";

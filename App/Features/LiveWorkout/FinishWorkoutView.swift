@@ -116,7 +116,8 @@ struct FinishWorkoutView: View {
     private var unit: WeightUnit { session.settings.weightUnit }
 
     private func save() {
-        if session.hasRankedExercise && bodyweightKg == nil {
+        // Required when saving a live workout; editing an old one (imported, or before weigh-ins) can go without.
+        if session.hasRankedExercise && bodyweightKg == nil && !session.isEditing {
             error = String(localized: "Enter your body weight: ranked exercises are scored against it.")
             return
         }

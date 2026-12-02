@@ -87,6 +87,33 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(w.exercises.last?.template.isCustom, true)
     }
 
+    func testRepeatedWorkoutNamesBecomeRoutines() throws {
+        let csv = """
+        "title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+        "Push A","20 Nov 2026, 07:30","20 Nov 2026, 08:30","","Bench Press (Barbell)","","",0,"normal",90,5,,,
+        "Push A","27 Nov 2026, 07:30","27 Nov 2026, 08:30","","Bench Press (Barbell)","","",0,"normal",95,5,,,
+        "Push A","27 Nov 2026, 07:30","27 Nov 2026, 08:30","","Lateral Raise (Dumbbell)","","",0,"normal",10,12,,,
+        "Legs once","28 Nov 2026, 07:30","28 Nov 2026, 08:30","","Squat (Barbell)","","",0,"normal",120,5,,,
+        "Morning Workout","29 Nov 2026, 07:30","29 Nov 2026, 08:30","","Squat (Barbell)","","",0,"normal",120,5,,,
+        "Morning Workout","30 Nov 2026, 07:30","30 Nov 2026, 08:30","","Squat (Barbell)","","",0,"normal",125,5,,,
+        """
+        let db = try AppDatabase.testDatabase()
+        let s = try db.importCSV(csv)
+        XCTAssertEqual(s.workoutsImported, 5)
+        XCTAssertEqual(s.routinesCreated, 1, "only Push A: named twice and not a generic name")
+        let routines = try db.routineSections().flatMap(\.routines)
+        let push = try XCTUnwrap(routines.first { $0.routine.title == "Push A" })
+        let draft = try XCTUnwrap(try db.routineDraft(id: push.routine.id))
+        XCTAssertEqual(draft.exercises.map(\.template.id), ["barbell_bench_press", "dumbbell_lateral_raise"], "from the latest Push A")
+        XCTAssertEqual(draft.exercises.first?.sets.first?.weightKg, 95)
+        let linked = try db.writer.read { d in
+            try Int.fetchOne(d, sql: "SELECT COUNT(*) FROM workout WHERE routine_id = ?", arguments: [push.routine.id])
+        }
+        XCTAssertEqual(linked, 2)
+        // Importing again creates nothing new.
+        XCTAssertEqual(try db.importCSV(csv).routinesCreated, 0)
+    }
+
     func testRejectsAFileThatIsNotAnExport() throws {
         let db = try AppDatabase.testDatabase()
         XCTAssertThrowsError(try db.importCSV("name,age\nbob,3\n"))

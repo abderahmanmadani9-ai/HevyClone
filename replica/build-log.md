@@ -86,3 +86,10 @@ Plan and decisions: [ranked-phase1.md](ranked-phase1.md). Written on Windows wit
 | Health Log 17 measurements | 2026-12-01 | done, not compiled yet | charts per measurement | — |
 | CSV: Hevy-style and Strong-style export, Strong import | 2026-12-01 | done, not compiled yet | Strong files with `;` separators | Strong has no unit column: kg assumed unless the header says lbs |
 | Plate calculator in Profile, PR history in History, PRO badges removed | 2026-12-01 | done, not compiled yet | — | — |
+
+## Fixes: 2026-12-02
+
+- CSV import: a workout name that comes back at least twice now becomes a routine (Hevy and Strong exports have no routines); workouts are linked to it.
+- Tab bar: tapping the tab you are on, or Home from anywhere, goes back to its first screen (a past workout opened from Home stayed on screen).
+- Editing an old workout no longer requires a body weight on save.
+- Settings > Your data footer was showing in English after the CSV change; translation fixed.

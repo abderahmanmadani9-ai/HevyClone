@@ -9,6 +9,8 @@ struct ImportSummary: Equatable {
     var workoutsSkipped = 0
     var setsImported = 0
     var exercisesCreated = 0
+    /// Routines made from workout names that come back at least twice in the file.
+    var routinesCreated = 0
 }
 
 enum ImportError: LocalizedError {
@@ -81,8 +83,9 @@ extension AppDatabase {
         let sets = try Self.parse(header: header, rows: Array(table.dropFirst()))
         guard !sets.isEmpty else { throw ImportError.empty }
 
-        return try writer.write { db in
+        let (written, imported) = try writer.write { db -> (ImportSummary, [(id: String, title: String, start: Date)]) in
             var summary = ImportSummary()
+            var imported: [(id: String, title: String, start: Date)] = []
             var touched = Set<String>()
             // Group into workouts by start time + title, keeping file order.
             var order: [String] = []
@@ -117,6 +120,7 @@ extension AppDatabase {
                                 startTime: first.start, endTime: max(end, first.start), isInProgress: false,
                                 pausedSeconds: 0, restEndsAt: nil, restExerciseId: nil, createdAt: now, updatedAt: now)
                 try w.insert(db)
+                if !first.workoutTitle.isEmpty { imported.append((w.id, first.workoutTitle, first.start)) }
 
                 var exerciseOrder: [String] = []
                 var byExercise: [String: [ImportedSet]] = [:]
@@ -150,8 +154,46 @@ extension AppDatabase {
                 summary.workoutsImported += 1
             }
             for id in touched { try Self.rebuildRecords(db, templateId: id) }
-            return summary
+            return (summary, imported)
         }
+        var summary = written
+        summary.routinesCreated = try routinesFromImport(imported)
+        return summary
+    }
+
+    /// Hevy and Strong exports have no routines, only workout names. A name that comes back at least
+    /// twice is treated as a routine: it is created from the latest of those workouts (same exercises
+    /// and sets), unless a routine with that name exists already, and the workouts are linked to it.
+    /// Generic names ("Morning workout"…) are skipped. Returns how many routines were created.
+    private func routinesFromImport(_ imported: [(id: String, title: String, start: Date)]) throws -> Int {
+        let generic: Set<String> = Set(["morning workout", "afternoon workout", "evening workout", "night workout",
+                                        "workout", "séance", "entraînement"]
+            + [5, 13, 18, 23].map { hour -> String in
+                let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
+                return Self.defaultTitle(for: date).lowercased()
+            })
+        let groups = Dictionary(grouping: imported) { $0.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        var created = 0
+        for (key, workouts) in groups.sorted(by: { $0.key < $1.key }) where workouts.count >= 2 && !generic.contains(key) {
+            guard let latest = workouts.max(by: { $0.start < $1.start }) else { continue }
+            let existing = try writer.read { db in
+                try String.fetchOne(db, sql: "SELECT id FROM routine WHERE lower(trim(title)) = ?", arguments: [key])
+            }
+            var routineId = existing
+            if routineId == nil, var draft = try routineDraft(fromWorkout: latest.id), draft.isValid {
+                draft.title = latest.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                routineId = try saveRoutine(draft)
+                created += 1
+            }
+            guard let routineId else { continue }
+            try writer.write { db in
+                for w in workouts {
+                    try db.execute(sql: "UPDATE workout SET routine_id = ? WHERE id = ? AND routine_id IS NULL",
+                                   arguments: [routineId, w.id])
+                }
+            }
+        }
+        return created
     }
 
     // MARK: Parsing
