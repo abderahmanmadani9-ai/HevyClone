@@ -609,6 +609,9 @@ FR = {
     "Muscles ranked": "Muscles classés",
     "Best lift": "Meilleur exercice",
     "New routines: %lld.": "Nouvelles routines : %lld.",
+    "Create routines from my history": "Créer les routines depuis mon historique",
+    "No new routine: no workout name comes back at least twice, or its routine already exists.": "Aucune nouvelle routine : aucun nom de séance ne revient au moins deux fois, ou sa routine existe déjà.",
+    "%lld routines created from your history.": "%lld routines créées depuis ton historique.",
 }
 
 LANGS = {"fr": FR}

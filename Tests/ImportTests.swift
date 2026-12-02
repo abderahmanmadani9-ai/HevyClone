@@ -114,6 +114,17 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(try db.importCSV(csv).routinesCreated, 0)
     }
 
+    func testRoutinesCanBeCreatedFromHistory() throws {
+        let db = try AppDatabase.testDatabase()
+        try log(db, [("barbell_row", 60, 8, nil)], daysAgo: 6, title: "Pull B")
+        try log(db, [("barbell_row", 65, 8, nil), ("lat_pulldown", 50, 10, nil)], daysAgo: 2, title: "Pull B")
+        try log(db, [("barbell_back_squat", 100, 5, nil)], daysAgo: 1, title: "Legs")
+        XCTAssertEqual(try db.createRoutinesFromHistory(), 1, "Pull B is the only name done twice")
+        let routine = try XCTUnwrap(try db.routineSections().flatMap(\.routines).first { $0.routine.title == "Pull B" })
+        XCTAssertEqual(try db.routineDraft(id: routine.routine.id)?.exercises.count, 2, "built from the latest Pull B")
+        XCTAssertEqual(try db.createRoutinesFromHistory(), 0, "already there")
+    }
+
     func testRejectsAFileThatIsNotAnExport() throws {
         let db = try AppDatabase.testDatabase()
         XCTAssertThrowsError(try db.importCSV("name,age\nbob,3\n"))

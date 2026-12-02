@@ -99,6 +99,19 @@ struct SettingsView: View {
                 } label: {
                     Label("Import workouts (CSV)", systemImage: "square.and.arrow.down")
                 }
+                Button {
+                    do {
+                        let n = try session.db.createRoutinesFromHistory()
+                        session.noteHistoryChanged()
+                        importResult = n == 0
+                            ? String(localized: "No new routine: no workout name comes back at least twice, or its routine already exists.")
+                            : String(localized: "\(n) routines created from your history.")
+                    } catch {
+                        importResult = error.localizedDescription
+                    }
+                } label: {
+                    Label("Create routines from my history", systemImage: "wand.and.stars")
+                }
             } header: {
                 Text("Your data")
             } footer: {

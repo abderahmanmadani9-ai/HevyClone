@@ -15,6 +15,7 @@
 "%lld exercises · %lld sets done" = "%lld exercices · %lld séries faites";
 "%lld rank-ups" = "%lld rangs gagnés";
 "%lld records" = "%lld records";
+"%lld routines created from your history." = "%lld routines créées depuis ton historique.";
 "%lld weeks in a row" = "%lld semaines d’affilée";
 "%lld working sets" = "%lld séries de travail";
 "%lld/%lld" = "%1$lld/%2$lld";
@@ -118,6 +119,7 @@
 "Create a routine" = "Créer une routine";
 "Create an exercise" = "Créer un exercice";
 "Create exercise" = "Créer un exercice";
+"Create routines from my history" = "Créer les routines depuis mon historique";
 "Create “%@”" = "Créer « %@ »";
 "Dark" = "Sombre";
 "Date" = "Date";
@@ -314,6 +316,7 @@
 "No exercises yet" = "Pas encore d’exercice";
 "No folder" = "Sans dossier";
 "No muscles trained" = "Aucun muscle travaillé";
+"No new routine: no workout name comes back at least twice, or its routine already exists." = "Aucune nouvelle routine : aucun nom de séance ne revient au moins deux fois, ou sa routine existe déjà.";
 "No previous set" = "Pas de série précédente";
 "No progress for %lld sessions: a lighter week (−10 %%) to rebuild." = "Pas de progrès depuis %lld séances : semaine plus légère (−10 %%) pour repartir.";
 "No ranked workout in this period." = "Aucune séance classée sur cette période.";

@@ -21,6 +21,7 @@ struct WorkoutHomeView: View {
     @State private var thisWeek = 0
     @State private var progress: PlayerProgress = .empty
     @State private var lastWorkout: WorkoutCard?
+    @State private var routinesMessage: String?
 
     enum PendingStart: Identifiable {
         case empty, routine(String)
@@ -103,6 +104,7 @@ struct WorkoutHomeView: View {
                     Menu {
                         Button("New routine", systemImage: "list.bullet.rectangle") { editing = DraftRoute(draft: RoutineDraft()) }
                         Button("New folder", systemImage: "folder.badge.plus") { folderName = ""; folderPrompt = FolderPrompt(folder: nil) }
+                        Button("Create routines from my history", systemImage: "wand.and.stars") { createRoutinesFromHistory() }
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(TypeScale.lg)
@@ -123,6 +125,12 @@ struct WorkoutHomeView: View {
                                message: "Save the workouts you repeat, then start them in one tap.",
                                actionTitle: "Create a routine") { editing = DraftRoute(draft: RoutineDraft()) }
                         .card()
+                    Button {
+                        createRoutinesFromHistory()
+                    } label: {
+                        Label("Create routines from my history", systemImage: "wand.and.stars")
+                    }
+                    .buttonStyle(.app(.tinted, fullWidth: true))
                 } else {
                     ForEach(sections) { section in
                         folderSection(section)
@@ -134,6 +142,11 @@ struct WorkoutHomeView: View {
         }
         .screenBackground()
         .navigationTitle("Home")
+        .alert("Routines", isPresented: Binding(get: { routinesMessage != nil }, set: { if !$0 { routinesMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(routinesMessage ?? "")
+        }
         .activeWorkoutBar()
         .onAppear(perform: load)
         .onChange(of: session.historyVersion) { _, _ in load() }
@@ -306,6 +319,20 @@ struct WorkoutHomeView: View {
             loadError = nil
         } catch {
             loadError = error.localizedDescription
+        }
+    }
+
+    /// One routine per workout name that comes back at least twice in history (built from the latest one).
+    private func createRoutinesFromHistory() {
+        do {
+            let n = try session.db.createRoutinesFromHistory()
+            routinesMessage = n == 0
+                ? String(localized: "No new routine: no workout name comes back at least twice, or its routine already exists.")
+                : String(localized: "\(n) routines created from your history.")
+            session.noteHistoryChanged()
+            load()
+        } catch {
+            routinesMessage = error.localizedDescription
         }
     }
 

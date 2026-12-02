@@ -93,3 +93,5 @@ Plan and decisions: [ranked-phase1.md](ranked-phase1.md). Written on Windows wit
 - Tab bar: tapping the tab you are on, or Home from anywhere, goes back to its first screen (a past workout opened from Home stayed on screen).
 - Editing an old workout no longer requires a body weight on save.
 - Settings > Your data footer was showing in English after the CSV change; translation fixed.
+- Tabs: the system TabView is gone (its hidden bar came back on pushed screens and swallowed taps on the custom bar); four stacks in a ZStack instead.
+- Home and Settings: "Create routines from my history".

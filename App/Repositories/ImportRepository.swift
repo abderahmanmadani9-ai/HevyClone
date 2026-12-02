@@ -157,15 +157,26 @@ extension AppDatabase {
             return (summary, imported)
         }
         var summary = written
-        summary.routinesCreated = try routinesFromImport(imported)
+        summary.routinesCreated = try routinesFromWorkouts(imported)
         return summary
+    }
+
+    /// "Create routines from my history": the same rule as on import, over every finished workout.
+    @discardableResult
+    func createRoutinesFromHistory() throws -> Int {
+        let workouts = try writer.read { db in
+            try Row.fetchAll(db, sql: "SELECT id, title, start_time FROM workout WHERE is_in_progress = 0").map { row in
+                (id: row["id"] as String, title: row["title"] as String, start: row["start_time"] as Date)
+            }
+        }
+        return try routinesFromWorkouts(workouts)
     }
 
     /// Hevy and Strong exports have no routines, only workout names. A name that comes back at least
     /// twice is treated as a routine: it is created from the latest of those workouts (same exercises
     /// and sets), unless a routine with that name exists already, and the workouts are linked to it.
     /// Generic names ("Morning workout"…) are skipped. Returns how many routines were created.
-    private func routinesFromImport(_ imported: [(id: String, title: String, start: Date)]) throws -> Int {
+    func routinesFromWorkouts(_ imported: [(id: String, title: String, start: Date)]) throws -> Int {
         let generic: Set<String> = Set(["morning workout", "afternoon workout", "evening workout", "night workout",
                                         "workout", "séance", "entraînement"]
             + [5, 13, 18, 23].map { hour -> String in

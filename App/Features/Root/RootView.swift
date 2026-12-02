@@ -20,23 +20,14 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var session = session
-        TabView(selection: $tab) {
-            NavigationStack { WorkoutHomeView() }
-                .id(stackIDs[.home, default: 0])
-                .toolbar(.hidden, for: .tabBar)
-                .tag(AppTab.home)
-            NavigationStack { RanksView() }
-                .id(stackIDs[.ranks, default: 0])
-                .toolbar(.hidden, for: .tabBar)
-                .tag(AppTab.ranks)
-            NavigationStack { HistoryListView() }
-                .id(stackIDs[.history, default: 0])
-                .toolbar(.hidden, for: .tabBar)
-                .tag(AppTab.history)
-            NavigationStack { ProfileView() }
-                .id(stackIDs[.profile, default: 0])
-                .toolbar(.hidden, for: .tabBar)
-                .tag(AppTab.profile)
+        // Four navigation stacks kept alive side by side; only the selected one is shown and touchable.
+        // (No system TabView: its hidden bar came back, empty, on pushed screens and swallowed taps
+        // on the custom tab bar.)
+        ZStack {
+            tabRoot(.home) { WorkoutHomeView() }
+            tabRoot(.ranks) { RanksView() }
+            tabRoot(.history) { HistoryListView() }
+            tabRoot(.profile) { ProfileView() }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             StatusHeader(onAvatar: { showRoot(.profile) }, onCalculator: { showCalculator = true })
@@ -123,6 +114,16 @@ struct RootView: View {
 }
 
 extension RootView {
+    private func tabRoot<Content: View>(_ value: AppTab, @ViewBuilder _ content: () -> Content) -> some View {
+        let selected = tab == value
+        return NavigationStack { content() }
+            .id(stackIDs[value, default: 0])
+            .opacity(selected ? 1 : 0)
+            .allowsHitTesting(selected)
+            .accessibilityHidden(!selected)
+            .zIndex(selected ? 1 : 0)
+    }
+
     /// Tab bar: another tab switches to it; the tab you are on goes back to its first screen.
     /// Home always opens on its first screen.
     private func select(_ value: AppTab) {
